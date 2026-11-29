@@ -22,7 +22,7 @@ export function useInbox(member){
 }
 function InboxThread({threadId,me,close}){
  const modal=useRef(null),[thread,set]=useState(null),[error,fail]=useState('');
- useEffect(()=>{let active=true;modal.current.showModal();db.from('threads').select('title,body,crate,profiles(username)').eq('id',threadId).maybeSingle().then(r=>{if(active){set(r.data);fail(r.error?.message||(!r.data?'This thread is unavailable.':''))}});return ()=>{active=false}},[threadId]);
+ useEffect(()=>{let active=true;modal.current.showModal();db.from('threads').select('title,body,crate,profiles!threads_user_id_fkey(username)').eq('id',threadId).maybeSingle().then(r=>{if(active){set(r.data);fail(r.error?.message||(!r.data?'This thread is unavailable.':''))}});return ()=>{active=false}},[threadId]);
  return <dialog ref={modal} onCancel={close} aria-label="Forum thread" className="m-auto p-4 w-[min(94vw,42rem)] max-h-[88vh] overflow-auto bg-[#ece9d8]"><button className="bevel-btn px-2 float-right" onClick={close}>Close thread</button>{thread?<><small>{thread.crate} · @{thread.profiles?.username}</small><h2 className="font-bold">{thread.title}</h2><p className="whitespace-pre-wrap">{thread.body}</p><Replies threadId={threadId} userId={me} initiallyOpen/></>:<p role="status">{error||'Loading thread…'}</p>}</dialog>
 }
 export default function ActivityInbox({account,inbox}){

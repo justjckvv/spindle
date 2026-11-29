@@ -6,7 +6,7 @@ export default function PublicForum({onBack}){
  useEffect(()=>{
    let active=true;
    async function refresh(){
-     const {data,error}=await db.from('threads').select('id,crate,title,body,created_at,profiles(username)').order('created_at',{ascending:false});
+     const {data,error}=await db.from('threads').select('id,crate,title,body,created_at,profiles!threads_user_id_fkey(username)').order('created_at',{ascending:false});
      if(active){setRows(data||[]);setNotice(error?.message||(data?.length?'':'No topics yet.'))}
    }
    refresh();
