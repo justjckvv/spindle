@@ -1,3 +1,4 @@
+import ZipBinder,{sleeveOrder} from './ZipBinder';
 import {RetroPlayer,retroSound} from './Retro';
 import ListeningRoom from './ListeningRoom';
 import {Burns,MatrixDirectory} from './CollectorTools';
@@ -445,6 +446,10 @@ export default function App({account=null,onProfileSave}:any) {
 
   // Shelf UI State
   const [shelfViewMode, setShelfViewMode] = useState('jewel'); // 'jewel' | 'binder'
+  const [binderOrder,setBinderOrder]=useLocalState((account?.id||'demo')+':pockets',[]);
+  const [targetPocket,setTargetPocket]=useState(null);
+  const orderedIds=sleeveOrder(shelf,binderOrder);
+  function openAdd(pocket=null){setTargetPocket(pocket);setShowAddModal(true)}
   const [binderPage, setBinderPage] = useState(0);
 
   // Modals & Popups
@@ -586,7 +591,11 @@ export default function App({account=null,onProfileSave}:any) {
         releaseId:form.discogsId?'discogs-'+form.discogsId:null,year:Number(form.year)||null,
         value:form.value===''?null:Number(form.value),notes:''};
       if(!(await addShelfItem(item)))throw Error('The copy could not be saved. Please try again.');
-      setAddForm(EMPTY_COPY);setShowAddModal(false);triggerToast('Added “'+item.title+'” to your shelf.');
+      if(targetPocket!==null){
+        const next=Array.from({length:Math.max(orderedIds.length,targetPocket+1)},(_,i)=>orderedIds[i]??null);
+        if(!next[targetPocket]){next[targetPocket]=item.id;setBinderOrder(next)}
+      }
+      setTargetPocket(null);setAddForm(EMPTY_COPY);setShowAddModal(false);triggerToast('Added “'+item.title+'” to your shelf.');
     }finally{setSavingCopy(false)}
   }
 
@@ -623,10 +632,6 @@ export default function App({account=null,onProfileSave}:any) {
     const searchable = [item.artist,item.title,item.pressing,item.discogsId,...(item.genres||[]),...(item.styles||[])].join(' ').toLowerCase();
     return terms.every(term=>searchable.includes(term));
   });
-  const totalBinderPages = Math.max(1, Math.ceil(visibleShelf.length / 4));
-  const pageIndex = Math.min(binderPage,totalBinderPages-1);
-  const binderSlots = visibleShelf.slice(pageIndex * 4, (pageIndex + 1) * 4);
-
   return (
     <div
       className="min-h-screen bg-[#e7e2d8] text-[#1e293b] flex flex-col selection:bg-[#334e68] selection:text-white"
@@ -688,7 +693,7 @@ export default function App({account=null,onProfileSave}:any) {
 
             {/* Quick Add CD button on mobile */}
             <button
-              onClick={() => setShowAddModal(true)}
+              onClick={() => openAdd()}
               className="md:hidden aqua-btn text-white font-bold text-xs px-3 py-1.5 rounded-sm flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" /> Add CD
@@ -698,7 +703,7 @@ export default function App({account=null,onProfileSave}:any) {
           <RetroPlayer track={winampTrack} me={account?.id} toggle={()=>setWinampTrack(p=>({...p,playing:!p.playing}))}/>
 
           <button
-            onClick={() => setShowAddModal(true)}
+            onClick={() => openAdd()}
             className="hidden md:flex aqua-btn text-white font-bold text-xs px-4 py-2 rounded-sm items-center gap-1.5 shadow cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4" />
@@ -878,7 +883,7 @@ export default function App({account=null,onProfileSave}:any) {
                   📓 Zip Binder
                 </button>
                 <button
-                  onClick={() => setShowAddModal(true)}
+                  onClick={() => openAdd()}
                   className="aqua-btn text-white font-bold text-xs px-4 py-2 rounded-sm flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
@@ -945,47 +950,11 @@ export default function App({account=null,onProfileSave}:any) {
               </div>
             )}
 
-            {/* ZIP BINDER VIEW */}
-            {shelfViewMode === 'binder' && visibleShelf.length>0 && (
-              <div className="bg-[#27272a] border-4 border-[#18181b] rounded-lg p-5 shadow-xl">
-                <div className="flex items-center justify-between text-white pb-3 mb-4 border-b-2 border-dashed border-[#52525b]">
-                  <span className="px-2.5 py-1 bg-[#f59e0b] text-black font-mono text-xs font-bold">
-                    64-CD NYLON BINDER POCKETS (Page {pageIndex + 1} of {totalBinderPages})
-                  </span>
-                  <div className="flex gap-2">
-                    <button
-                      disabled={pageIndex === 0}
-                      onClick={() => setBinderPage((p) => Math.max(0, p - 1))}
-                      className="bevel-btn px-3 py-1 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
-                    >
-                      Prev
-                    </button>
-                    <button
-                      disabled={pageIndex + 1 >= totalBinderPages}
-                      onClick={() => setBinderPage((p) => Math.min(totalBinderPages - 1, p + 1))}
-                      className="bevel-btn px-3 py-1 text-xs font-bold text-black disabled:opacity-40 cursor-pointer"
-                    >
-                      Next
-                    </button>
-                  </div>
-                </div>
+            {shelfViewMode==='binder' && <ZipBinder items={visibleShelf} order={orderedIds} saveOrder={setBinderOrder}
+              filtered={!!(shelfQuery.trim()||shelfFormat||tradeOnly)} page={binderPage} setPage={setBinderPage}
+              onAdd={openAdd} onDetails={openCopy} playing={winampTrack.playing}
+              onSpin={disc=>setWinampTrack({title:disc.artist+' — '+disc.title,playing:true})}/>}
 
-                <div key={pageIndex} className="sleeve-page grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {binderSlots.map((disc) => (
-                    <div key={disc.id} className="bg-[#3f3f46] border border-[#71717a] rounded-md p-3 flex items-center gap-3">
-                      <div onClick={() => { openCopy(disc); }} className="cursor-pointer">
-                        {disc.cover?<img width="80" height="80" src={disc.cover} alt={disc.title}/>:<JewelCaseArtwork seed={disc.seed} size="md" binderMode={true} format={disc.format} />}
-                      </div>
-                      <div className="min-w-0 flex-1 text-white">
-                        <div className="text-xs font-bold text-[#fde047] truncate">{disc.title}</div>
-                        <div className="text-[11px] text-[#e4e4e7] truncate">{disc.artist}</div>
-                        <div className="text-[10px] font-mono text-[#a1a1aa] mt-1 truncate">{disc.pressing}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
 
