@@ -1,0 +1,539 @@
+
+    .activity-inbox {
+      --win-gray: #c0c0c0;
+      --win-panel: #d4d0c8;
+      --win-light: #ffffff;
+      --win-mid: #dfdfdf;
+      --win-shadow: #808080;
+      --win-dark: #404040;
+      --win-navy: #000080;
+      --win-navy-grad: #1084d0;
+      --win-yellow-bg: #ffffcc;
+      --win-yellow-border: #b59b00;
+      --unread-bg: #f0f5fc;
+      --unread-border: #2563eb;
+      --font-ui: "Tahoma", "MS Sans Serif", "Verdana", Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+    }
+    .activity-inbox .win-window {
+      width: 100%;
+      max-width: 860px;
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-inbox .bevel-out {
+      background-color: var(--win-panel);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-shadow);
+      border-bottom: 2px solid var(--win-dark);
+    }
+
+    .activity-inbox .bevel-in {
+      background-color: #ffffff;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+    .activity-inbox .win-titlebar {
+      background: linear-gradient(90deg, var(--win-navy) 0%, var(--win-navy-grad) 100%);
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: bold;
+      font-size: 12px;
+      letter-spacing: 0.2px;
+      user-select: none;
+    }
+
+    .activity-inbox .win-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .activity-inbox .win-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .activity-inbox .title-unread-pill {
+      background-color: #ffeb3b;
+      color: #000000;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: bold;
+      padding: 1px 5px;
+      border: 1px solid #000000;
+      flex-shrink: 0;
+    }
+
+    .activity-inbox .win-title-controls {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .activity-inbox .win-sys-btn {
+      width: 16px;
+      height: 15px;
+      background: var(--win-gray);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-dark);
+      color: #000000;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 12px;
+      text-align: center;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .activity-inbox .win-sys-btn:active {
+      border-top: 1px solid var(--win-dark);
+      border-left: 1px solid var(--win-dark);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+    }
+    .activity-inbox .btn-98 {
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      color: #000000;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      padding: 4px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .activity-inbox .btn-98:hover:not(:disabled) {
+      background-color: #cacaca;
+    }
+
+    .activity-inbox .btn-98:active:not(:disabled),
+    .activity-inbox .btn-98.active-tab {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      background-color: #b8b8b8;
+      padding-top: 5px;
+      padding-left: 11px;
+      padding-right: 9px;
+      padding-bottom: 3px;
+      font-weight: bold;
+    }
+
+    .activity-inbox .btn-98:disabled {
+      color: #707070;
+      text-shadow: 1px 1px 0 #ffffff;
+      cursor: not-allowed;
+    }
+
+    .activity-inbox .btn-98-primary {
+      font-weight: bold;
+      background-color: #dbeafe;
+    }
+
+    .activity-inbox .btn-98-primary:hover:not(:disabled) {
+      background-color: #bfdbfe;
+    }
+
+    .activity-inbox .btn-98-accept {
+      background-color: #bbf7d0;
+      font-weight: bold;
+    }
+
+    .activity-inbox .btn-98-accept:hover:not(:disabled) {
+      background-color: #86efac;
+    }
+
+    .activity-inbox .btn-98-decline {
+      background-color: #fecaca;
+    }
+
+    .activity-inbox .btn-98-decline:hover:not(:disabled) {
+      background-color: #fca5a5;
+    }
+
+    .activity-inbox .input-98 {
+      font-family: var(--font-ui);
+      font-size: 12px;
+      background-color: #ffffff;
+      color: #000000;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 5px 7px;
+      width: 100%;
+    }
+
+    .activity-inbox .input-98:focus {
+      outline: 1px dotted #000000;
+      outline-offset: -3px;
+    }
+    .activity-inbox .inbox-toolbar {
+      background-color: var(--win-panel);
+      border-bottom: 1px solid var(--win-shadow);
+      padding: 7px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .activity-inbox .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .activity-inbox .category-subbar {
+      background-color: #e4e1d5;
+      border-bottom: 1px solid var(--win-shadow);
+      padding: 5px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+    }
+
+    .activity-inbox .cat-chip {
+      background: #ece9d8;
+      border: 1px solid #808080;
+      box-shadow: inset 1px 1px 0 #ffffff;
+      padding: 2px 7px;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 11px;
+      color: #1f2937;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .activity-inbox .cat-chip.active-cat {
+      background: #000080;
+      color: #ffffff;
+      border-color: #000000;
+      box-shadow: none;
+      font-weight: bold;
+    }
+    .activity-inbox .inbox-scroll-pane {
+      margin: 8px;
+      min-height: 360px;
+      max-height: 68vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .activity-inbox .activity-row {
+      display: grid;
+      grid-template-columns: 20px 24px 1fr auto;
+      gap: 10px;
+      align-items: start;
+      padding: 10px 12px;
+      border-bottom: 1px solid #d1d5db;
+      background-color: #ffffff;
+      transition: background-color 0.12s;
+    }
+
+    .activity-inbox .activity-row:last-child {
+      border-bottom: none;
+    }
+
+    .activity-inbox .activity-row.is-unread {
+      background-color: var(--unread-bg);
+      border-left: 3px solid var(--win-navy);
+      padding-left: 9px;
+    }
+
+    .activity-inbox .activity-row:hover {
+      background-color: #e8eef7;
+    }
+    .activity-inbox .unread-toggle-btn {
+      background: transparent;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .activity-inbox .unread-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: #000080;
+      border: 1px solid #000000;
+      box-shadow: 0 0 0 1px #93c5fd;
+    }
+
+    .activity-inbox .read-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: transparent;
+      border: 1px solid #9ca3af;
+    }
+
+    .activity-inbox .icon-box-16 {
+      width: 22px;
+      height: 22px;
+      background-color: var(--win-panel);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-shadow);
+      border-bottom: 1px solid var(--win-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .activity-inbox .row-main-content {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .activity-inbox .row-header-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .activity-inbox .actor-handle {
+      font-weight: bold;
+      color: #000080;
+      font-size: 12px;
+    }
+
+    .activity-inbox .type-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: bold;
+      padding: 0 4px;
+      border: 1px solid #6b7280;
+      text-transform: uppercase;
+    }
+
+    .activity-inbox .tag-trade { background: #fef08a; color: #713f12; border-color: #a16207; }
+    .activity-inbox .tag-im    { background: #dbeafe; color: #1e3a8a; border-color: #1d4ed8; }
+    .activity-inbox .tag-buddy { background: #dcfce7; color: #14532d; border-color: #15803d; }
+    .activity-inbox .tag-forum { background: #f3e8ff; color: #581c87; border-color: #7e22ce; }
+
+    .activity-inbox .unread-text-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: bold;
+      background: #000080;
+      color: #ffffff;
+      padding: 0 4px;
+    }
+
+    .activity-inbox .row-timestamp {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #4b5563;
+    }
+
+    .activity-inbox .row-description {
+      font-size: 12px;
+      line-height: 1.4;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .activity-inbox .activity-row.is-unread .row-description {
+      font-weight: 600;
+    }
+
+    .activity-inbox .row-meta-callout {
+      background-color: #fffbeb;
+      border: 1px dashed #b45309;
+      padding: 4px 7px;
+      font-size: 11px;
+      color: #374151;
+      margin-top: 2px;
+    }
+
+    .activity-inbox .row-status-resolved {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: bold;
+      padding: 2px 6px;
+      border: 1px solid #000000;
+      margin-top: 2px;
+      width: fit-content;
+    }
+
+    .activity-inbox .resolved-accepted { background: #bbf7d0; color: #14532d; }
+    .activity-inbox .resolved-declined { background: #fee2e2; color: #7f1d1d; }
+    .activity-inbox .resolved-replied  { background: #e0f2fe; color: #075985; }
+
+    .activity-inbox .row-actions-col {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .activity-inbox .inline-reply-drawer {
+      margin-top: 6px;
+      padding: 7px;
+      background-color: var(--win-panel);
+      border: 1px solid var(--win-shadow);
+      box-shadow: inset 1px 1px 0 var(--win-light);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .activity-inbox .inline-reply-controls {
+      display: flex;
+      gap: 6px;
+    }
+    .activity-inbox .empty-state-box {
+      padding: 36px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: auto;
+      max-width: 420px;
+    }
+
+    .activity-inbox .empty-state-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #000080;
+    }
+
+    .activity-inbox .empty-state-desc {
+      font-size: 12px;
+      color: #374151;
+      line-height: 1.45;
+    }
+
+    .activity-inbox .diff-comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .activity-inbox .forum-post-card {
+      background: #ffffff;
+      border: 1px solid #9ca3af;
+      padding: 8px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+    .activity-inbox .win-statusbar {
+      background-color: var(--win-gray);
+      border-top: 1px solid var(--win-shadow);
+      padding: 4px 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .activity-inbox .status-field {
+      border-top: 1px solid var(--win-shadow);
+      border-left: 1px solid var(--win-shadow);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      padding: 2px 7px;
+      background-color: var(--win-panel);
+    }
+    @media (max-width: 640px) {
+
+      .activity-inbox .inbox-scroll-pane {
+        margin: 6px;
+        max-height: none;
+      }
+      .activity-inbox .activity-row {
+        grid-template-columns: 22px 1fr;
+        gap: 8px;
+        padding: 10px;
+      }
+      .activity-inbox .icon-box-16 {
+        display: none;
+      }
+
+      .activity-inbox .row-actions-col {
+        grid-column: 1 / -1;
+        justify-content: stretch;
+        margin-top: 4px;
+        padding-top: 6px;
+        border-top: 1px dotted #cbd5e1;
+      }
+
+      .activity-inbox .row-actions-col .btn-98 {
+        flex: 1 1 auto;
+        min-height: 36px;
+        font-size: 12px;
+      }
+
+      .activity-inbox .filter-group .btn-98,
+      .activity-inbox #btnMarkAllRead {
+        min-height: 34px;
+      }
+
+      .activity-inbox .inline-reply-controls {
+        flex-direction: column;
+      }
+
+      .activity-inbox .inline-reply-controls .btn-98 {
+        min-height: 36px;
+        width: 100%;
+      }
+
+      .activity-inbox .diff-comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  
+.activity-inbox .row-main-content{min-width:0;overflow-wrap:anywhere}.activity-inbox .win-titlebar{justify-content:space-between}.activity-inbox input{max-width:100%}

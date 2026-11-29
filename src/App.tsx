@@ -1,3 +1,4 @@
+import ActivityInbox,{useInbox} from './ActivityInbox';
 import ZipBinder,{sleeveOrder} from './ZipBinder';
 import {RetroPlayer,retroSound} from './Retro';
 import ListeningRoom from './ListeningRoom';
@@ -419,6 +420,7 @@ function useLocalState(key, initial) {
   return [value,setValue];
 }
 export default function App({account=null,onProfileSave}:any) {
+  const inbox=useInbox(account?.id);
   const [activeView, setActiveView] = useState('feed'); // 'feed' | 'shelf' | 'trade' | 'release' | 'room' | 'aim'
   const [selectedCrate, setSelectedCrate] = useState('all');
   const [selectedReleaseId, setSelectedReleaseId] = useState('rel-loveless');
@@ -721,6 +723,7 @@ export default function App({account=null,onProfileSave}:any) {
               { id: 'release', label: '4. Release & Lyrics Hub', icon: Music },
               { id: 'room', label: '5. Listening Party Room', icon: Headphones, badge: 'LIVE' },
               { id: 'aim', label: '6. AIM Friends & IM', icon: Users, badge: account ? null : friends.filter(f=>f.status==='online').length }
+              ,...(account?[{id:'inbox',label:'Activity Inbox',icon:MessageSquare,count:inbox.count}]:[])
             ].map((tab) => {
               const Icon = tab.icon;
               const isActive = activeView === tab.id;
@@ -761,6 +764,7 @@ export default function App({account=null,onProfileSave}:any) {
         {/* ================================================================
             VIEW 1: DASHBOARD & FORUM CRATES
         ================================================================ */}
+        {activeView==='inbox' && account && <ActivityInbox account={account} inbox={inbox}/>}
         {activeView === 'profile' && account && <Profile account={account} onSave={onProfileSave}/>}
         {activeView === 'feed' && (
           <div className="space-y-4">

@@ -3,8 +3,8 @@ import React, {useEffect, useState} from 'react';
 import {db} from './backend';
 
 const fields = 'id,body,created_at,profiles(username)';
-export default function Replies({threadId, userId}) {
-  const [open,setOpen] = useState(false);
+export default function Replies({threadId, userId, initiallyOpen=false}) {
+  const [open,setOpen] = useState(initiallyOpen);
   const [rows,setRows] = useState([]);
   const [draft,setDraft] = useState('');
   const [error,setError] = useState('');

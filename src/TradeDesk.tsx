@@ -23,9 +23,9 @@ function changes(previous,current){
   if(current.note)lines.push('Counter note: '+current.note);
   return lines;
 }
-export default function TradeDesk({me,peer,onClose,initialGet=''}){
+export default function TradeDesk({me,peer,onClose,initialGet='',initialOffer='latest'}){
   const dialog=useRef(null),request=useRef(0),lock=useRef(false);
-  const [inventory,setInventory]=useState([]),[offers,setOffers]=useState([]),[ready,setReady]=useState(false),[selected,select]=useState('latest'),[editing,edit]=useState(null),[give,setGive]=useState(''),[get,setGet]=useState(initialGet),[note,setNote]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const [inventory,setInventory]=useState([]),[offers,setOffers]=useState([]),[ready,setReady]=useState(false),[selected,select]=useState(initialOffer),[editing,edit]=useState(null),[give,setGive]=useState(''),[get,setGet]=useState(initialGet),[note,setNote]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
   async function refresh(){
     const n=++request.current;
     const [a,b]=await Promise.all([db.rpc('desk_inventory',{peer:peer.id}),db.from('desk_offers').select('*').or('and(maker.eq.'+me+',buddy.eq.'+peer.id+'),and(maker.eq.'+peer.id+',buddy.eq.'+me+')').order('updated_at',{ascending:false})]);
