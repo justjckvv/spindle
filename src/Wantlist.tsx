@@ -1,3 +1,4 @@
+import {TradeDeskButton} from './TradeDesk';
 import {BarcodeCheck} from './CollectorTools';
 import CollectionExport from './CollectionExport';
 import React,{useEffect,useState} from 'react';
@@ -5,7 +6,7 @@ import DiscogsLookup from './DiscogsLookup';
 import {db} from './backend';
 
 const blank={artist:'',title:'',format:'CD',pressing:'',budget:'',discogsId:null};
-function TradeMatch({match, wanted, offers, onMessage}) {
+function TradeMatch({match, wanted, offers, onMessage, userId}) {
   const [offerId, setOfferId] = useState('');
   const offer = offers.find(copy => copy.id === offerId);
   function compose() {
@@ -23,6 +24,7 @@ function TradeMatch({match, wanted, offers, onMessage}) {
         {offers.map(copy => <option key={copy.id} value={copy.id}>{[copy.artist, copy.title, copy.format, copy.condition, copy.pressing].filter(Boolean).join(' · ')}</option>)}
       </select>
     </label>}
+    <TradeDeskButton me={userId} peer={{id:match.buddy_id,username:match.screen_name}} initialGet={match.shelf_id}/>
     <button type="button" className="bevel-btn px-2" onClick={compose}>Draft trade message</button>
   </div>;
 }
@@ -86,7 +88,7 @@ export default function Wantlist({userId,items,setItems,offers,onMessage}){
       {matchError&&<p role="alert">{matchError}</p>}<ul>{items.map(item=><li key={item.id} className="border-b py-3">
         <strong>{item.artist} — {item.title}</strong><p>{[item.format,item.pressing,...(item.genres||[]),item.budget!==''&&item.budget!=null?'Budget: $'+item.budget:null].filter(Boolean).join(' · ')}</p>
         {item.discogsId&&<a className="underline mr-3" target="_blank" rel="noreferrer" href={'https://www.discogs.com/release/'+item.discogsId}>Discogs pressing</a>}
-        {matches.filter(m=>m.wanted_id===item.id).map(m=><TradeMatch key={m.shelf_id} match={m} wanted={item} offers={offers} onMessage={onMessage}/>)}
+        {matches.filter(m=>m.wanted_id===item.id).map(m=><TradeMatch userId={userId} key={m.shelf_id} match={m} wanted={item} offers={offers} onMessage={onMessage}/>)}
         <button className="underline" disabled={busy} onClick={()=>remove(item.id)}>Remove</button></li>)}</ul></div>
     <form className="bg-[#ece9d8] bevel-out p-4 space-y-3" onSubmit={save}><h3 className="font-bold">Add a wanted release</h3>
       <DiscogsLookup onImport={data=>setDraft(prev=>({...prev,artist:data.artist,title:data.title,format:data.format,pressing:data.pressing,genres:data.genres,styles:data.styles,discogsId:data.discogsId}))}/>
