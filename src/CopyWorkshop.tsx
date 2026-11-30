@@ -3,8 +3,8 @@ import {createPortal} from 'react-dom';
 import './workshop.css';
 
 const findings=['Disc hairlines','Booklet tab dents','Cracked jewel case','Obi / hype sticker present'];
-export function Grading({value=[],onChange}){
- const [wear,setWear]=useState('Light');
+export function Grading({value=[],condition,onChange}){
+ const [wear,setWear]=useState(condition==='VG'?'Moderate':condition==='G+'?'Heavy':'Light');
  function apply(marks,severity){
    const grade=marks.includes(findings[0])?({'Light':'VG+','Moderate':'VG','Heavy':'G+'}[severity]):'NM';
    onChange(marks,grade,severity);
@@ -12,7 +12,7 @@ export function Grading({value=[],onChange}){
  return <details className="bevel-in p-2"><summary>Grade this copy</summary>
  {findings.map(f=><label key={f} className="block"><input type="checkbox" checked={value.includes(f)} onChange={e=>apply(e.target.checked?[...value,f]:value.filter(x=>x!==f),wear)}/> {f}</label>)}
  <label>Disc wear <select value={wear} onChange={e=>{setWear(e.target.value);apply(value,e.target.value)}}>{['Light','Moderate','Heavy'].map(s=><option key={s}>{s}</option>)}</select></label>
- <p>Play-test the disc and confirm the suggested grade. Packaging findings travel with the copy.</p></details>
+ <button type="button" onClick={()=>apply(value,wear)}>Use suggested grade</button><p>Play-test the disc and confirm the suggested grade. Packaging findings travel with the copy.</p></details>
 }
 export function assessLog(raw){
  const log=raw.replace(/\r/g,'');

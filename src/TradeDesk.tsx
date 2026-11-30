@@ -17,7 +17,7 @@ function ReviewCondition({id,me,onSaved}){
  const [copy,C]=useState(null),[issue,I]=useState(''),[draft,D]=useState(null),[busy,B]=useState(false);
  useEffect(()=>{let active=true;C(null);D(null);I('');db.from('shelf_items').select('payload').eq('id',id).eq('user_id',me).single().then(({data,error})=>{if(active){if(error)I(error.message);else {C(data.payload);D(data.payload)}}});return ()=>{active=false}},[id,me]);
  async function save(){B(true);const {data,error}=await db.from('shelf_items').update({payload:draft,condition:draft.condition}).eq('id',id).eq('user_id',me).eq('payload',JSON.stringify(copy)).select('id');B(false);if(error||!data.length)return I(error?.message||'Copy changed. Reopen the trade desk.');C(draft);I('Condition saved.');await onSaved()}
- return <div>{draft&&<><Grading value={draft.findings||[]} onChange={(findings,condition)=>D(p=>({...p,findings,condition}))}/>{draft!==copy&&<button disabled={busy} onClick={save}>Save condition · {draft.condition}</button>}</>}<p role="status">{issue}</p></div>
+ return <div>{draft&&<><Grading condition={draft.condition} value={draft.findings||[]} onChange={(findings,condition)=>D(p=>({...p,findings,condition}))}/>{draft!==copy&&<button disabled={busy} onClick={save}>Save condition · {draft.condition}</button>}</>}<p role="status">{issue}</p></div>
 }
 function changes(previous,current){
   if(!previous||!current)return [];

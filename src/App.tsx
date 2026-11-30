@@ -589,6 +589,11 @@ export default function App({account=null,onProfileSave}:any) {
   };
 
   async function publishSpin(title,playing=true){setWinampTrack({title,playing});if(account){const {data,error}=await db.from('profiles').update({now_spinning:playing?title.slice(0,180):''}).eq('id',account.id).select().single();if(error)triggerToast(error.message);else onProfileSave(data)}}
+  function spinShelfCopy(disc){
+    const audio=deckAudio.current;
+    if(audio?.getAttribute('src')){audio.removeAttribute('src');audio.load()}
+    publishSpin(disc.artist+' — '+disc.title);
+  }
   const [savingCopy,setSavingCopy]=useState(false);
   async function saveNewCopy(form){
     if(!form.title.trim() || !form.artist.trim())throw Error('Enter the artist and album title.');
@@ -947,7 +952,7 @@ export default function App({account=null,onProfileSave}:any) {
                         </span>
                         <button
                           onClick={() => {
-                            publishSpin(item.artist+" — "+item.title);
+                            spinShelfCopy(item);
                             triggerToast(`Now playing "${item.title}" in Winamp!`);
                           }}
                           className="bevel-btn px-2.5 py-1 text-xs font-bold text-[#102a43] cursor-pointer"
@@ -964,7 +969,7 @@ export default function App({account=null,onProfileSave}:any) {
             {shelfViewMode==='binder' && <ZipBinder items={visibleShelf} order={orderedIds} saveOrder={setBinderOrder}
               filtered={!!(shelfQuery.trim()||shelfFormat||tradeOnly)} page={binderPage} setPage={setBinderPage}
               onAdd={openAdd} onDetails={openCopy} playing={winampTrack.playing}
-              onSpin={disc=>publishSpin(disc.artist+' — '+disc.title)}/>}
+              onSpin={spinShelfCopy}/>}
 
           </div>
         )}
@@ -1205,7 +1210,7 @@ export default function App({account=null,onProfileSave}:any) {
         <p className="text-sm">{editingCopy.original.format} · {editingCopy.original.pressing}</p>
         {account && editingCopy.original.discogsId && <><MatrixLab releaseKey={"discogs-"+editingCopy.original.discogsId} discogsId={editingCopy.original.discogsId} me={account.id}/><MatrixDirectory key={editingCopy.original.discogsId} releaseId={editingCopy.original.discogsId}/></>}
         {editingCopy.original.tracks?.length>0 && <details className="my-2"><summary>Tracklist ({editingCopy.original.tracks.length})</summary><ol>{editingCopy.original.tracks.map((t,i)=><li key={i}>{t.position} {t.title} {t.duration}</li>)}</ol></details>}
-        <RipLog result={editingCopy.rip} onChange={rip=>setEditingCopy(p=>({...p,rip}))}/><Grading value={editingCopy.findings} onChange={(findings,condition)=>setEditingCopy(p=>({...p,findings,condition}))}/>
+        <RipLog result={editingCopy.rip} onChange={rip=>setEditingCopy(p=>({...p,rip}))}/><Grading condition={editingCopy.condition} value={editingCopy.findings} onChange={(findings,condition)=>setEditingCopy(p=>({...p,findings,condition}))}/>
         <form onSubmit={saveCopy} className="space-y-3 mt-3">
           <label className="block">Condition <select value={editingCopy.condition} onChange={e=>setEditingCopy({...editingCopy,condition:e.target.value})}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(v=><option key={v}>{v}</option>)}</select></label>
           <label className="block">Estimated value ($) <input type="number" step="0.01" min="0" className="bg-white bevel-in p-1" value={editingCopy.value} onChange={e=>setEditingCopy({...editingCopy,value:e.target.value})}/></label>
@@ -1283,7 +1288,7 @@ export default function App({account=null,onProfileSave}:any) {
                 </div>
               </div>
 
-              <RipLog result={addForm.rip} onChange={rip=>setAddForm(p=>({...p,rip}))}/><Grading value={addForm.findings} onChange={(findings,condition)=>setAddForm(p=>({...p,findings,condition}))}/><label className="block">Copy condition<select className="ml-2 bg-white p-1" value={addForm.condition} onChange={e=>setAddForm(p=>({...p,condition:e.target.value}))}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(c=><option key={c}>{c}</option>)}</select></label>
+              <RipLog result={addForm.rip} onChange={rip=>setAddForm(p=>({...p,rip}))}/><Grading condition={addForm.condition} value={addForm.findings} onChange={(findings,condition)=>setAddForm(p=>({...p,findings,condition}))}/><label className="block">Copy condition<select className="ml-2 bg-white p-1" value={addForm.condition} onChange={e=>setAddForm(p=>({...p,condition:e.target.value}))}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(c=><option key={c}>{c}</option>)}</select></label>
               <label className="block"><input type="checkbox" checked={addForm.openToTrade} onChange={e=>setAddForm(p=>({...p,openToTrade:e.target.checked}))}/> Open to trade</label>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="bevel-btn px-4 py-1.5 font-bold cursor-pointer">Cancel</button>
