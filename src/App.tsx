@@ -1,3 +1,5 @@
+import Underground from './Underground';
+import {MysterySwap,TradingBoard} from './Rituals';
 import Deck from './Deck';
 import {Jacket,Grading,RipLog} from './CopyWorkshop';
 import {BinBoard,MatrixLab} from './Digging';
@@ -731,6 +733,7 @@ export default function App({account=null,onProfileSave}:any) {
               { id: 'feed', label: '1. Dashboard & Forums (Crates)', icon: MessageSquare },
               { id: 'shelf', label: '2. My CD Shelf & Binder', icon: Disc, count: shelf.length },
               { id: 'trade', label: '3. Wantlist & Trades', icon: ShoppingBag, count: wantlist.length },
+              { id:'underground',label:'SPINDLE Underground',icon:Radio },
               { id:'bins',label:'Bin sightings',icon:ShoppingBag },
               { id: 'release', label: '4. Release & Lyrics Hub', icon: Music },
               { id: 'room', label: '5. Listening Party Room', icon: Headphones, badge: 'LIVE' },
@@ -1010,6 +1013,8 @@ export default function App({account=null,onProfileSave}:any) {
         {/* ================================================================
             VIEW 4: RELEASE & LYRICS HUB
         ================================================================ */}
+        {activeView==='underground' && <Underground account={account} shelf={shelf} onSpin={publishSpin}/>}
+        {activeView==='trade' && account && <><MysterySwap me={account.id} onChat={peer=>{setTradeChat({peer,draft:''});setActiveView('aim')}} onForum={()=>{setSelectedCrate('c/BlindRatings');setActiveView('feed')}}/><TradingBoard me={account.id} shelf={shelf} onDesk={name=>{setTradeChat({screenName:name});setActiveView('aim')}}/></>}
         {activeView==='bins' && account && <BinBoard me={account.id}/>}
         {activeView === 'release' && (
           <div className="space-y-4">

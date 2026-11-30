@@ -36,7 +36,7 @@ function Conversation({me,peer,initialDraft}) {
 }
 
 export default function Messenger({me,tradeChat=null}){
-  const [links,setLinks]=useState([]),[peer,setPeer]=useState(tradeChat?.peer),[term,setTerm]=useState(''),[result,setResult]=useState(null),[notice,setNotice]=useState(''),[tick,setTick]=useState(0);
+  const [links,setLinks]=useState([]),[peer,setPeer]=useState(tradeChat?.peer),[term,setTerm]=useState(tradeChat?.screenName||''),[result,setResult]=useState(null),[notice,setNotice]=useState(''),[tick,setTick]=useState(0);
   const [tradeDraft,setTradeDraft]=useState(tradeChat?.draft || '');
   useEffect(()=>{
     let active=true,version=0;

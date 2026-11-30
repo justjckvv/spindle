@@ -1,0 +1,439 @@
+[
+  {
+    "id": "grand-central",
+    "title": "Grand Central Genre Grid (Main Hub)",
+    "stampCode": "GC-01",
+    "bgImage": null,
+    "showRivers": true,
+    "tracks": [
+      {
+        "line": "pink",
+        "points": [
+          [
+            12,
+            24
+          ],
+          [
+            30,
+            24
+          ],
+          [
+            48,
+            42
+          ],
+          [
+            72,
+            26
+          ],
+          [
+            88,
+            26
+          ]
+        ]
+      },
+      {
+        "line": "blue",
+        "points": [
+          [
+            14,
+            74
+          ],
+          [
+            34,
+            62
+          ],
+          [
+            48,
+            42
+          ],
+          [
+            68,
+            60
+          ],
+          [
+            86,
+            74
+          ]
+        ]
+      },
+      {
+        "line": "green",
+        "points": [
+          [
+            22,
+            86
+          ],
+          [
+            48,
+            76
+          ],
+          [
+            76,
+            82
+          ]
+        ]
+      },
+      {
+        "line": "amber",
+        "points": [
+          [
+            48,
+            14
+          ],
+          [
+            48,
+            42
+          ],
+          [
+            48,
+            76
+          ]
+        ]
+      }
+    ],
+    "stations": [
+      {
+        "id": "st-loveless",
+        "x": 12,
+        "y": 24,
+        "line": "pink",
+        "isHub": false,
+        "artist": "My Bloody Valentine",
+        "album": "Loveless",
+        "track": "Only Shallow",
+        "year": "1991",
+        "catNo": "CRECD 060 (MPO 01 UK)",
+        "connection": "Ground zero for glide-guitar tremolo & Reverse Reverb immersion.",
+        "artColor": "#db2777"
+      },
+      {
+        "id": "st-souvlaki",
+        "x": 30,
+        "y": 24,
+        "line": "pink",
+        "isHub": false,
+        "artist": "Slowdive",
+        "album": "Souvlaki",
+        "track": "Alison",
+        "year": "1993",
+        "catNo": "CRECD 139",
+        "connection": "Loveless → Souvlaki: trades distortion roar for lush acoustic-and-delay dream pop.",
+        "artColor": "#475569"
+      },
+      {
+        "id": "st-okc-hub",
+        "x": 48,
+        "y": 42,
+        "line": "blue",
+        "isHub": true,
+        "artist": "Radiohead",
+        "album": "OK Computer",
+        "track": "Airbag",
+        "year": "1997",
+        "catNo": "7243 8 55229 2 5 (Transfer Hub)",
+        "connection": "CENTRAL TRANSFER HUB: Bridges 90s guitar textures, post-punk anxiety & electronic tape loops.",
+        "artColor": "#0284c7"
+      },
+      {
+        "id": "st-whirr",
+        "x": 72,
+        "y": 26,
+        "line": "pink",
+        "isHub": false,
+        "artist": "Whirr",
+        "album": "Pipe Dreams",
+        "track": "Junebouvier",
+        "year": "2012",
+        "catNo": "TEE PEE 142-2",
+        "connection": "Slowdive → Whirr: same cavernous reverb wall carried into modern heavy shoegaze.",
+        "artColor": "#be185d"
+      },
+      {
+        "id": "st-joy-division",
+        "x": 14,
+        "y": 74,
+        "line": "blue",
+        "isHub": false,
+        "artist": "Joy Division",
+        "album": "Unknown Pleasures",
+        "track": "Disorder",
+        "year": "1979",
+        "catNo": "FACT 10 (Nimbus UK)",
+        "connection": "Martin Hannett's cavernous snare space defines the Blue Post-Punk Line.",
+        "artColor": "#1e293b"
+      },
+      {
+        "id": "st-portishead",
+        "x": 68,
+        "y": 60,
+        "line": "blue",
+        "isHub": false,
+        "artist": "Portishead",
+        "album": "Dummy",
+        "track": "Mysterons",
+        "year": "1994",
+        "catNo": "828 522-2 (Go! Beat)",
+        "connection": "OK Computer → Dummy: dusty vinyl crackle meets cinematic noir trip-hop.",
+        "artColor": "#065f46"
+      },
+      {
+        "id": "st-madvillain",
+        "x": 48,
+        "y": 76,
+        "line": "green",
+        "isHub": true,
+        "artist": "Madvillain",
+        "album": "Madvillainy",
+        "track": "Accordion",
+        "year": "2004",
+        "catNo": "STH2065 (Transfer Hub)",
+        "connection": "SOUTH TRANSFER HUB: Madlib's SP-303 dusty loops link Boom-Bap to Ambient tape collage.",
+        "artColor": "#ea580c"
+      },
+      {
+        "id": "st-boc",
+        "x": 48,
+        "y": 14,
+        "line": "amber",
+        "isHub": false,
+        "artist": "Boards of Canada",
+        "album": "Music Has the Right to Children",
+        "track": "Roygbiv",
+        "year": "1998",
+        "catNo": "WARPCD55",
+        "connection": "Warped VHS synth nostalgia anchoring the north end of the Amber Ambient Express.",
+        "artColor": "#b45309"
+      }
+    ],
+    "trains": [
+      {
+        "id": "tr-pink-1",
+        "name": "Pink Shoegaze Local #04",
+        "line": "pink",
+        "x1": 12,
+        "y1": 24,
+        "x2": 72,
+        "y2": 26
+      },
+      {
+        "id": "tr-green-1",
+        "name": "Green Boom-Bap Express #09",
+        "line": "green",
+        "x1": 22,
+        "y1": 86,
+        "x2": 76,
+        "y2": 82
+      }
+    ]
+  },
+  {
+    "id": "kev-shoegaze",
+    "title": "@kev_shields_fan's 90s Shoegaze Line",
+    "stampCode": "KS-91",
+    "bgImage": null,
+    "showRivers": false,
+    "tracks": [
+      {
+        "line": "pink",
+        "points": [
+          [
+            15,
+            50
+          ],
+          [
+            38,
+            30
+          ],
+          [
+            62,
+            65
+          ],
+          [
+            85,
+            42
+          ]
+        ]
+      },
+      {
+        "line": "amber",
+        "points": [
+          [
+            38,
+            30
+          ],
+          [
+            38,
+            76
+          ]
+        ]
+      }
+    ],
+    "stations": [
+      {
+        "id": "st-ride",
+        "x": 15,
+        "y": 50,
+        "line": "pink",
+        "isHub": false,
+        "artist": "Ride",
+        "album": "Nowhere",
+        "track": "Vapour Trail",
+        "year": "1990",
+        "catNo": "CRECD 074",
+        "connection": "Oxford 12-string Rickenbacker jangle meets hurricane feedback.",
+        "artColor": "#0369a1"
+      },
+      {
+        "id": "st-lush",
+        "x": 38,
+        "y": 30,
+        "line": "pink",
+        "isHub": true,
+        "artist": "Lush",
+        "album": "Spooky",
+        "track": "For Love",
+        "year": "1992",
+        "catNo": "CAD 2002 CD",
+        "connection": "Robin Guthrie's crystalline 4AD production bridges dream pop & shoegaze.",
+        "artColor": "#c026d3"
+      },
+      {
+        "id": "st-swervedriver",
+        "x": 62,
+        "y": 65,
+        "line": "pink",
+        "isHub": false,
+        "artist": "Swervedriver",
+        "album": "Mezcal Head",
+        "track": "Duel",
+        "year": "1993",
+        "catNo": "CRECD 143",
+        "connection": "Lush → Swervedriver: adds muscle-car fuzz riffs to the Creation roster.",
+        "artColor": "#dc2626"
+      },
+      {
+        "id": "st-cocteau-90",
+        "x": 38,
+        "y": 76,
+        "line": "amber",
+        "isHub": false,
+        "artist": "Cocteau Twins",
+        "album": "Heaven or Las Vegas",
+        "track": "Cherry-Coloured Funk",
+        "year": "1990",
+        "catNo": "CAD 0012 CD",
+        "connection": "The ethereal 4AD mother-ship that inspired every stop on this map.",
+        "artColor": "#9f1239"
+      }
+    ],
+    "trains": [
+      {
+        "id": "tr-kev-1",
+        "name": "Creation Records Special #01",
+        "line": "pink",
+        "x1": 15,
+        "y1": 50,
+        "x2": 85,
+        "y2": 42
+      }
+    ]
+  },
+  {
+    "id": "olympia-94",
+    "title": "1994 Olympia Indie Circuit",
+    "stampCode": "OLY-94",
+    "bgImage": null,
+    "showRivers": true,
+    "tracks": [
+      {
+        "line": "green",
+        "points": [
+          [
+            18,
+            32
+          ],
+          [
+            45,
+            32
+          ],
+          [
+            75,
+            48
+          ]
+        ]
+      },
+      {
+        "line": "blue",
+        "points": [
+          [
+            45,
+            32
+          ],
+          [
+            45,
+            74
+          ],
+          [
+            78,
+            74
+          ]
+        ]
+      }
+    ],
+    "stations": [
+      {
+        "id": "st-beat-happening",
+        "x": 18,
+        "y": 32,
+        "line": "green",
+        "isHub": false,
+        "artist": "Beat Happening",
+        "album": "Jamboree",
+        "track": "Indian Summer",
+        "year": "1988",
+        "catNo": "KLP 002 CD",
+        "connection": "K Records DIY bedroom minimalism that launched the Olympia underground.",
+        "artColor": "#15803d"
+      },
+      {
+        "id": "st-bikini-kill",
+        "x": 45,
+        "y": 32,
+        "line": "blue",
+        "isHub": true,
+        "artist": "Bikini Kill",
+        "album": "The CD Version of the First Two Records",
+        "track": "Rebel Girl",
+        "year": "1994",
+        "catNo": "KRS 204 CD (Kill Rock Stars)",
+        "connection": "OLYMPIA HUB: Raw punk urgency connecting K Records pop to Riot Grrrl.",
+        "artColor": "#b91c1c"
+      },
+      {
+        "id": "st-elliott",
+        "x": 45,
+        "y": 74,
+        "line": "blue",
+        "isHub": false,
+        "artist": "Elliott Smith",
+        "album": "Roman Candle",
+        "track": "Condor Ave",
+        "year": "1994",
+        "catNo": "KRS 233 CD",
+        "connection": "4-track acoustic tape hiss recorded in a Portland basement.",
+        "artColor": "#334155"
+      }
+    ],
+    "trains": [
+      {
+        "id": "tr-oly-1",
+        "name": "Pacific NW Trolley #94",
+        "line": "blue",
+        "x1": 45,
+        "y1": 32,
+        "x2": 78,
+        "y2": 74
+      }
+    ]
+  }
+]

@@ -1,3 +1,4 @@
+import {PackingSlip} from './Rituals';
 import {Grading} from './CopyWorkshop';
 import React,{useEffect,useRef,useState} from 'react';
 import {db} from './backend';
@@ -74,6 +75,7 @@ export default function TradeDesk({me,peer,onClose,initialGet='',initialOffer='l
     {myTurn&&(picking?<><button className="btn-98" disabled={!own||!other} onClick={()=>act('counter')}>Send counteroffer</button><button className="btn-98" onClick={()=>edit(null)}>Cancel edit</button></>:<><button className="btn-98 btn-98-accept" onClick={()=>act('accept')}>{latest?.action==='counter'?'Accept counteroffer':'Accept offer'}</button>
     <button className="btn-98" onClick={()=>{setGive(own.id);setGet(other.id);GM((own.extras||[]).map(c=>c.id));TM((other.extras||[]).map(c=>c.id));SH(own.shipping||'');edit(offer.revision)}}>Counter</button><button className="btn-98" onClick={()=>act('decline')}>Decline</button></>)}
     {pending&&!myTurn&&<button className="btn-98" onClick={()=>act('withdraw')}>Withdraw offer</button>}
+    {['accepted','completed'].includes(offer?.status)&&<PackingSlip offer={offer} me={me} peer={peer}/>}
     {offer?.status==='accepted'&&<button className="btn-98" disabled={done} onClick={()=>act('complete')}>{done?'Your exchange is confirmed':'Confirm physical exchange'}</button>}
     </fieldset><p role="status">{error}</p></div></div></dialog>
 }
