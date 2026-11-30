@@ -965,7 +965,7 @@ export default function App({account=null,onProfileSave}:any) {
         {/* ================================================================
             VIEW 3: WANTLIST & TRADES
         ================================================================ */}
-        {activeView === 'trade' && account && <Wantlist userId={account.id} items={wantlist} setItems={setWantlist} offers={shelf.filter(copy=>copy.openToTrade)} onMessage={(peer,draft)=>{setTradeChat({peer,draft});setActiveView('aim')}}/>}
+        {activeView === 'trade' && account && <Wantlist onCollected={copy=>{setShelf(rows=>[copy,...rows.filter(row=>row.id!==copy.id)]);retroSound('tray')}} userId={account.id} items={wantlist} setItems={setWantlist} offers={shelf.filter(copy=>copy.openToTrade)} onMessage={(peer,draft)=>{setTradeChat({peer,draft});setActiveView('aim')}}/>}
         {activeView === 'trade' && !account && (
           <div className="space-y-4">
             <div className="bg-[#f4f1ea] border border-[#627d98] p-4 shadow-sm">
