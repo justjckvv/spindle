@@ -1,10 +1,812 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPINDLE · Three-way Trade Desk</title><style>
-*{box-sizing:border-box}body{margin:0;padding:clamp(10px,5vw,70px);background:#263340;color:#172234;font:15px Tahoma,Arial,sans-serif}main{max-width:820px;margin:auto;border:3px outset #ddd;background:#d4d0c8;padding:5px;box-shadow:6px 6px 0 #1a232c}h1{background:linear-gradient(90deg,#13285e,#467eab);color:white;font:bold 18px Georgia;margin:0;padding:10px}header,footer{padding:12px}header{display:flex;justify-content:space-between;gap:12px;align-items:center}section{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#35414b;padding:12px}article{background:#f4f0e5;padding:14px;border:2px outset white}article:last-child{grid-column:1/-1}h2{font-size:13px;color:#244c68;margin:0 0 12px}h3{font: bold 23px Georgia;margin:0}p{margin:6px 0}.defect{border-left:4px solid #ac361e;background:#ffdfc8;padding:6px;font-weight:bold}button{background:#e2ded4;border:2px outset #fff;padding:7px 10px;cursor:pointer;color:#112137}button:focus-visible{outline:3px solid #2154ae}button:active{border-style:inset}output{display:block;margin-bottom:10px;font-weight:bold}ol{background:white;padding:12px 32px}button[hidden],ol[hidden]{display:none}@media(max-width:550px){section{grid-template-columns:1fr}footer button{margin-bottom:5px}}
-</style><main><h1>💿 SPINDLE Three-Way Trade Desk</h1><header><b>Demo · Viewing as @jckv</b><button id="reset">Reset demo</button></header><section><article><h2>You send → @kev_shields_fan</h2><h3>Souvlaki</h3><p>Slowdive · CRECD 139</p><p>VG+ · Booklet included</p></article><article><h2>You receive ← @crate_digger</h2><h3>OK Computer</h3><p>Radiohead · UK CD · VG</p><p class="defect">Cracked jewel case</p></article><article><h2>@kev_shields_fan sends → @crate_digger</h2><h3>Dummy</h3><p>Portishead · UK CD · NM</p></article></section><footer><output id="status" aria-live="polite"></output><button id="accept">Accept my leg</button> <button id="simulate">Simulate final acceptance</button> <button id="withdraw">Withdraw from trade</button><ol id="directions" hidden><li>@jckv mails Souvlaki to @kev_shields_fan.</li><li>@kev_shields_fan mails Dummy to @crate_digger.</li><li>@crate_digger mails OK Computer to @jckv.</li></ol></footer></main><script>
-const byId=id=>document.getElementById(id);
-function show(stage){
- byId('status').textContent=['1 of 3 accepted · @kev_shields_fan accepted','2 of 3 accepted · Waiting for @crate_digger','3 of 3 accepted · Trade confirmed','Trade cancelled'][stage];
- byId('accept').hidden=stage!==0;byId('simulate').hidden=stage!==1;byId('withdraw').hidden=stage>1;byId('directions').hidden=stage!==2;
-}
-byId('accept').onclick=()=>show(1);byId('simulate').onclick=()=>show(2);byId('withdraw').onclick=()=>show(3);byId('reset').onclick=()=>show(0);show(0);
-</script></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPINDLE Three-Way Trade Desk</title>
+  <style>
+    :root {
+      --win-bg: #c0c0c0;
+      --win-dark: #808080;
+      --win-darker: #404040;
+      --win-light: #ffffff;
+      --win-blue: #000080;
+      --win-blue-grad: #1084d0;
+      --win-teal: #008080;
+      --text-main: #000000;
+      --status-green: #008000;
+      --status-amber: #996600;
+      --status-red: #b00000;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--win-teal);
+      font-family: "MS Sans Serif", "Tahoma", "Arial", sans-serif;
+      font-size: 13px;
+      color: var(--text-main);
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Windows 98 3D Borders */
+    .win98-window {
+      background-color: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      box-shadow: 2px 2px 0px #000;
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .win98-inset {
+      background-color: #ffffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    .win98-panel {
+      background-color: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      padding: 10px;
+    }
+
+    /* Title Bar */
+    .title-bar {
+      background: linear-gradient(90deg, var(--win-blue), var(--win-blue-grad));
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: bold;
+      letter-spacing: 0.3px;
+      user-select: none;
+    }
+
+    .title-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .title-icon {
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle, #fff 20%, #88c 50%, #000080 100%);
+      border: 1px solid #fff;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .title-controls {
+      display: flex;
+      gap: 2px;
+    }
+
+    .title-btn {
+      width: 16px;
+      height: 14px;
+      background: var(--win-bg);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-darker);
+      border-bottom: 1px solid var(--win-darker);
+      color: #000;
+      font-size: 10px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* Menu Bar */
+    .menu-bar {
+      padding: 3px 8px;
+      border-bottom: 1px solid var(--win-dark);
+      display: flex;
+      gap: 14px;
+      font-size: 12px;
+    }
+
+    .menu-bar span u {
+      text-decoration: underline;
+    }
+
+    /* Window Content */
+    .window-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header / Status Strip */
+    .header-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: #dfdfdf;
+      border: 1px solid var(--win-dark);
+      padding: 8px 10px;
+    }
+
+    .perspective-tag {
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .perspective-tag span {
+      background: var(--win-blue);
+      color: #fff;
+      padding: 2px 6px;
+      font-family: "Courier New", monospace;
+    }
+
+    .status-banner {
+      padding: 8px 12px;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-pending {
+      background: #ffffd0;
+      border: 2px inset #808080;
+      color: #554400;
+    }
+
+    .status-confirmed {
+      background: #d8ffd8;
+      border: 2px inset #808080;
+      color: #005500;
+    }
+
+    .status-cancelled {
+      background: #ffd8d8;
+      border: 2px inset #808080;
+      color: #800000;
+    }
+
+    /* Participants Row */
+    .participants-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .participant-chip {
+      padding: 6px 8px;
+      background: #e8e8e8;
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-dark);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .badge {
+      padding: 2px 5px;
+      font-size: 11px;
+      font-weight: bold;
+      border: 1px solid #000;
+    }
+
+    .badge-accepted {
+      background: #b8f5b8;
+      color: #004d00;
+    }
+
+    .badge-waiting {
+      background: #ffe8a3;
+      color: #664400;
+    }
+
+    .badge-withdrawn {
+      background: #ffb3b3;
+      color: #660000;
+    }
+
+    /* Trade Cards Grid */
+    .primary-legs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trade-card {
+      background: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .trade-card.large-card {
+      min-height: 195px;
+    }
+
+    .trade-card.third-leg-card {
+      background: #b8b8b8;
+      padding: 8px 10px;
+    }
+
+    .card-header {
+      background: var(--win-dark);
+      color: #fff;
+      padding: 4px 8px;
+      font-weight: bold;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+    }
+
+    .card-header.send-header {
+      background: #000080;
+    }
+
+    .card-header.receive-header {
+      background: #005a5a;
+    }
+
+    .card-header.third-header {
+      background: #555555;
+    }
+
+    .disc-details {
+      background: #ffffff;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 10px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .jewel-case-art {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      border: 2px solid #333;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      font-size: 10px;
+      text-align: center;
+      box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.25);
+    }
+
+    .art-slowdive {
+      background: linear-gradient(135deg, #d8b4e2, #6b4c7a);
+      color: #fff;
+    }
+
+    .art-radiohead {
+      background: linear-gradient(135deg, #d4e8f7, #7aa3c4);
+      color: #001a33;
+    }
+
+    .art-portishead {
+      background: linear-gradient(135deg, #2d3846, #0f141a);
+      color: #e0e6ed;
+    }
+
+    .jewel-crack {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(
+        118deg,
+        transparent 47%,
+        rgba(255, 255, 255, 0.9) 49%,
+        rgba(0, 0, 0, 0.5) 50%,
+        transparent 52%
+      );
+    }
+
+    .album-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .album-title {
+      font-size: 14px;
+      font-weight: bold;
+      color: #000;
+    }
+
+    .album-meta {
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      color: #222;
+    }
+
+    .condition-note {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: bold;
+      background: #efefef;
+      border: 1px solid #808080;
+    }
+
+    .cracked-warning {
+      background: #fff0c2;
+      border: 1px solid #b37700;
+      color: #663c00;
+    }
+
+    .card-footer {
+      font-size: 11px;
+      color: #333;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Mailing Directions Box (Hidden until confirmed) */
+    .mailing-box {
+      background: #ffffff;
+      border: 2px inset #808080;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .mailing-box.visible {
+      display: block;
+    }
+
+    .mailing-box h3 {
+      font-size: 13px;
+      margin-bottom: 6px;
+      color: #000080;
+      border-bottom: 1px solid #c0c0c0;
+      padding-bottom: 4px;
+    }
+
+    .mailing-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+    }
+
+    .mailing-list li {
+      padding: 4px 6px;
+      background: #f4f4f4;
+      border-left: 3px solid #008000;
+    }
+
+    /* Action Buttons */
+    .controls-panel {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 2px groove #fff;
+      padding-top: 10px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button.win98-btn {
+      background-color: var(--win-bg);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-darker);
+      border-bottom: 2px solid var(--win-darker);
+      padding: 6px 12px;
+      font-family: "MS Sans Serif", "Tahoma", sans-serif;
+      font-size: 12px;
+      font-weight: bold;
+      color: #000;
+      cursor: pointer;
+    }
+
+    button.win98-btn:active:not(:disabled) {
+      border-top: 2px solid var(--win-darker);
+      border-left: 2px solid var(--win-darker);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 7px 11px 5px 13px;
+    }
+
+    button.win98-btn:disabled {
+      color: var(--win-dark);
+      text-shadow: 1px 1px 0 var(--win-light);
+      cursor: not-allowed;
+    }
+
+    button.win98-btn.primary-action {
+      outline: 1px dotted #000;
+      outline-offset: -4px;
+    }
+
+    /* Status Footer Bar */
+    .status-bar {
+      border-top: 1px solid var(--win-dark);
+      padding: 3px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      background: var(--win-bg);
+    }
+
+    .status-cell {
+      border-top: 1px solid var(--win-dark);
+      border-left: 1px solid var(--win-dark);
+      border-right: 1px solid var(--win-light);
+      border-bottom: 1px solid var(--win-light);
+      padding: 2px 6px;
+    }
+
+    /* Responsive Phone Layout */
+    @media (max-width: 650px) {
+      body {
+        padding: 8px;
+      }
+
+      .participants-bar {
+        grid-template-columns: 1fr;
+      }
+
+      .primary-legs {
+        grid-template-columns: 1fr;
+      }
+
+      .trade-card.large-card {
+        min-height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="win98-window">
+    <!-- Title Bar -->
+    <div class="title-bar">
+      <div class="title-bar-left">
+        <span class="title-icon"></span>
+        <span>SPINDLE Three-Way Trade Desk — [Trade #TRD-8841]</span>
+      </div>
+      <div class="title-controls">
+        <span class="title-btn">_</span>
+        <span class="title-btn">□</span>
+        <span class="title-btn">×</span>
+      </div>
+    </div>
+
+    <!-- Menu Bar -->
+    <div class="menu-bar">
+      <span><u>F</u>ile</span>
+      <span><u>E</u>dit</span>
+      <span><u>T</u>rade Ring</span>
+      <span><u>E</u>scrow</span>
+      <span><u>H</u>elp</span>
+    </div>
+
+    <!-- Window Body -->
+    <div class="window-body">
+
+      <!-- Perspective & Status Banner -->
+      <div class="header-box">
+        <div class="perspective-tag">
+          Active Collector View: <span>@jckv</span>
+        </div>
+        <div style="font-size: 12px; color: #333;">
+          3-Way Circular Swap • Direct Mailer Protocol
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner status-pending">
+        <span id="statusText">1 of 3 accepted — waiting for @jckv and @crate_digger</span>
+        <span id="statusCode" style="font-family: 'Courier New', monospace; font-size: 12px;">[PENDING]</span>
+      </div>
+
+      <!-- Collector Acceptance States -->
+      <div class="participants-bar">
+        <div class="participant-chip">
+          <strong>@kev_shields_fan</strong>
+          <span id="badgeKev" class="badge badge-accepted">ACCEPTED</span>
+        </div>
+        <div class="participant-chip">
+          <strong>@jckv (You)</strong>
+          <span id="badgeJckv" class="badge badge-waiting">PENDING</span>
+        </div>
+        <div class="participant-chip">
+          <strong>@crate_digger</strong>
+          <span id="badgeCrate" class="badge badge-waiting">PENDING</span>
+        </div>
+      </div>
+
+      <!-- Largest Two Cards: You Send & You Receive -->
+      <div class="primary-legs">
+        <!-- Card 1: You Send -->
+        <div class="trade-card large-card">
+          <div class="card-header send-header">
+            <span>LEG 1: YOU SEND</span>
+            <span>TO: @kev_shields_fan</span>
+          </div>
+          <div class="disc-details">
+            <div class="jewel-case-art art-slowdive">
+              CRECD<br>139
+            </div>
+            <div class="album-info">
+              <div class="album-title">Slowdive — Souvlaki</div>
+              <div class="album-meta">Catalog: CRECD 139 • Format: CD</div>
+              <div>
+                <span class="condition-note">Condition: VG+, booklet included</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span>From your shelf: @jckv</span>
+            <span>Bubble mailer required</span>
+          </div>
+        </div>
+
+        <!-- Card 2: You Receive -->
+        <div class="trade-card large-card">
+          <div class="card-header receive-header">
+            <span>LEG 2: YOU RECEIVE</span>
+            <span>FROM: @crate_digger</span>
+          </div>
+          <div class="disc-details">
+            <div class="jewel-case-art art-radiohead">
+              OK<br>COMP
+              <div class="jewel-crack" title="Cracked jewel case"></div>
+            </div>
+            <div class="album-info">
+              <div class="album-title">Radiohead — OK Computer</div>
+              <div class="album-meta">Pressing: UK CD • Format: CD</div>
+              <div>
+                <span class="condition-note cracked-warning">Note: VG, cracked jewel case</span>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <span>To your shelf: @jckv</span>
+            <span>Inspect case upon arrival</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Third Leg Underneath -->
+      <div class="trade-card third-leg-card">
+        <div class="card-header third-header">
+          <span>LEG 3: RING CLOSER (@kev_shields_fan → @crate_digger)</span>
+          <span>EXTERNAL LEG</span>
+        </div>
+        <div class="disc-details">
+          <div class="jewel-case-art art-portishead">
+            DUMMY<br>UK
+          </div>
+          <div class="album-info">
+            <div class="album-title">Portishead — Dummy</div>
+            <div class="album-meta">Pressing: UK CD • Condition: <strong>NM</strong></div>
+            <div style="font-size: 12px; color: #333;">
+              <strong>@kev_shields_fan</strong> sends directly to <strong>@crate_digger</strong> to complete the 3-way loop.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Confirmed Mailing Directions (Shown only when all 3 accept) -->
+      <div id="mailingDirections" class="mailing-box">
+        <h3>✔ Three-Way Mailing Directions Unlocked</h3>
+        <ul class="mailing-list">
+          <li><strong>1. @jckv (You) → @kev_shields_fan:</strong> Mail <em>Slowdive — Souvlaki</em> (CRECD 139, VG+, booklet included).</li>
+          <li><strong>2. @crate_digger → @jckv (You):</strong> Receives tracking for <em>Radiohead — OK Computer</em> (UK CD, VG, cracked jewel case).</li>
+          <li><strong>3. @kev_shields_fan → @crate_digger:</strong> Mails <em>Portishead — Dummy</em> (UK CD, NM).</li>
+        </ul>
+      </div>
+
+      <!-- Interactive Demo Controls -->
+      <div class="controls-panel">
+        <div class="btn-group">
+          <button id="btnAcceptMyLeg" class="win98-btn primary-action" onclick="acceptMyLeg()">
+            Accept my leg
+          </button>
+          <button id="btnSimulateCrate" class="win98-btn" onclick="simulateCrateAccept()">
+            Demo: @crate_digger accepts
+          </button>
+          <button id="btnWithdraw" class="win98-btn" onclick="withdrawPending()">
+            Withdraw (pending collector)
+          </button>
+        </div>
+
+        <button id="btnReset" class="win98-btn" onclick="resetDemo()">
+          Reset demo
+        </button>
+      </div>
+
+    </div>
+
+    <!-- Bottom Status Bar -->
+    <div class="status-bar">
+      <div class="status-cell" id="footerHint">Ready — @kev_shields_fan has locked in their leg.</div>
+      <div class="status-cell">SPINDLE-NET v2.4</div>
+    </div>
+  </div>
+
+  <script>
+    // Initial State: @kev_shields_fan already accepted
+    let state = {
+      kevAccepted: true,
+      jckvAccepted: false,
+      crateAccepted: false,
+      cancelled: false,
+      withdrawnBy: null
+    };
+
+    const statusBanner = document.getElementById("statusBanner");
+    const statusText = document.getElementById("statusText");
+    const statusCode = document.getElementById("statusCode");
+
+    const badgeKev = document.getElementById("badgeKev");
+    const badgeJckv = document.getElementById("badgeJckv");
+    const badgeCrate = document.getElementById("badgeCrate");
+
+    const mailingDirections = document.getElementById("mailingDirections");
+    const footerHint = document.getElementById("footerHint");
+
+    const btnAcceptMyLeg = document.getElementById("btnAcceptMyLeg");
+    const btnSimulateCrate = document.getElementById("btnSimulateCrate");
+    const btnWithdraw = document.getElementById("btnWithdraw");
+
+    function render() {
+      // Reset badge classes
+      badgeKev.className = "badge " + (state.kevAccepted ? "badge-accepted" : "badge-waiting");
+      badgeKev.textContent = state.kevAccepted ? "ACCEPTED" : "PENDING";
+
+      if (state.withdrawnBy === "@jckv") {
+        badgeJckv.className = "badge badge-withdrawn";
+        badgeJckv.textContent = "WITHDRAWN";
+      } else {
+        badgeJckv.className = "badge " + (state.jckvAccepted ? "badge-accepted" : "badge-waiting");
+        badgeJckv.textContent = state.jckvAccepted ? "ACCEPTED" : "PENDING";
+      }
+
+      if (state.withdrawnBy === "@crate_digger") {
+        badgeCrate.className = "badge badge-withdrawn";
+        badgeCrate.textContent = "WITHDRAWN";
+      } else {
+        badgeCrate.className = "badge " + (state.crateAccepted ? "badge-accepted" : "badge-waiting");
+        badgeCrate.textContent = state.crateAccepted ? "ACCEPTED" : "PENDING";
+      }
+
+      // Cancelled state
+      if (state.cancelled) {
+        statusBanner.className = "status-banner status-cancelled";
+        statusText.textContent = `Trade cancelled — ${state.withdrawnBy} withdrew before confirmation.`;
+        statusCode.textContent = "[CANCELLED]";
+        mailingDirections.classList.remove("visible");
+
+        btnAcceptMyLeg.disabled = true;
+        btnSimulateCrate.disabled = true;
+        btnWithdraw.disabled = true;
+        footerHint.textContent = "Trade voided. Click 'Reset demo' to try again.";
+        return;
+      }
+
+      const acceptedCount =
+        (state.kevAccepted ? 1 : 0) +
+        (state.jckvAccepted ? 1 : 0) +
+        (state.crateAccepted ? 1 : 0);
+
+      // All 3 accepted -> Confirmed
+      if (acceptedCount === 3) {
+        statusBanner.className = "status-banner status-confirmed";
+        statusText.textContent = "Trade confirmed — all 3 collectors accepted!";
+        statusCode.textContent = "[CONFIRMED]";
+        mailingDirections.classList.add("visible");
+
+        btnAcceptMyLeg.disabled = true;
+        btnSimulateCrate.disabled = true;
+        btnWithdraw.disabled = true;
+        footerHint.textContent = "Addresses unlocked. Pack your bubble mailers within 72 hours.";
+        return;
+      }
+
+      // Pending states
+      mailingDirections.classList.remove("visible");
+      statusBanner.className = "status-banner status-pending";
+      statusCode.textContent = "[PENDING]";
+
+      if (acceptedCount === 2 && state.jckvAccepted && !state.crateAccepted) {
+        statusText.textContent = "2 of 3 accepted — waiting for @crate_digger";
+        footerHint.textContent = "Your leg is locked in. Waiting on @crate_digger.";
+      } else if (acceptedCount === 2 && !state.jckvAccepted && state.crateAccepted) {
+        statusText.textContent = "2 of 3 accepted — waiting for @jckv";
+        footerHint.textContent = "@crate_digger accepted! Click 'Accept my leg' to confirm.";
+      } else {
+        statusText.textContent = "1 of 3 accepted — waiting for @jckv and @crate_digger";
+        footerHint.textContent = "Ready — @kev_shields_fan has locked in their leg.";
+      }
+
+      btnAcceptMyLeg.disabled = state.jckvAccepted;
+      btnSimulateCrate.disabled = state.crateAccepted;
+      btnWithdraw.disabled = false;
+    }
+
+    function acceptMyLeg() {
+      if (state.cancelled || state.jckvAccepted) return;
+      state.jckvAccepted = true;
+      render();
+    }
+
+    function simulateCrateAccept() {
+      if (state.cancelled || state.crateAccepted) return;
+      state.crateAccepted = true;
+      render();
+    }
+
+    function withdrawPending() {
+      if (state.cancelled) return;
+      // Pick whichever collector is still pending
+      if (!state.crateAccepted) {
+        state.withdrawnBy = "@crate_digger";
+        state.cancelled = true;
+      } else if (!state.jckvAccepted) {
+        state.withdrawnBy = "@jckv";
+        state.cancelled = true;
+      }
+      render();
+    }
+
+    function resetDemo() {
+      state = {kevAccepted:true, jckvAccepted:false, crateAccepted:false, cancelled:false, withdrawnBy:null};
+      render();
+    }
+    render();
+  </script>
+</body>
+</html>
