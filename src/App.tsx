@@ -1,3 +1,6 @@
+import Deck from './Deck';
+import {Jacket,Grading,RipLog} from './CopyWorkshop';
+import {BinBoard,MatrixLab} from './Digging';
 import ActivityInbox,{useInbox} from './ActivityInbox';
 import ZipBinder,{sleeveOrder} from './ZipBinder';
 import {RetroPlayer,retroSound} from './Retro';
@@ -435,9 +438,10 @@ export default function App({account=null,onProfileSave}:any) {
     scrobbles: '54,920'
   };
 
+  const deckAudio=React.useRef(null);
   const [winampTrack, setWinampTrack] = useState({
-    title: 'My Bloody Valentine - Only Shallow [1991 UK CD]',
-    playing: true
+    title: account?.now_spinning||'Select a shelf copy or open an audio file',
+    playing: false
   });
 
   const [releases, setReleases] = useState(INITIAL_RELEASES);
@@ -484,26 +488,26 @@ export default function App({account=null,onProfileSave}:any) {
   useEffect(()=>{
     if(!db||!account)return;
     const load=async()=>{
-      const [a,b]=await Promise.all([db.from('shelf_items').select('payload').eq('user_id',account.id),db.from('threads').select('payload').order('created_at',{ascending:false})]);
+      const [a,b]=await Promise.all([db.from('shelf_items').select('payload').eq('user_id',account.id),db.from('threads').select('payload,profiles!threads_user_id_fkey(username,mood,now_spinning,away_message)').order('created_at',{ascending:false})]);
       if(a.error||b.error){triggerToast(a.error?.message||b.error?.message);return}
-      setShelf(a.data.map(r=>r.payload));setPosts(b.data.map(r=>r.payload));
+      setShelf(a.data.map(r=>r.payload));setPosts(b.data.map(r=>({...r.payload,profile:r.profiles})));
     };
     load();
     const channel=db.channel('spindle-threads').on('postgres_changes',{event:'*',schema:'public',table:'threads'},load).subscribe();
-    return ()=>{db.removeChannel(channel)};
+    const timer=setInterval(async()=>{const {data}=await db.from('threads').select('payload,profiles!threads_user_id_fkey(username,mood,now_spinning,away_message)').order('created_at',{ascending:false});if(data)setPosts(data.map(r=>({...r.payload,profile:r.profiles})))},10000);return ()=>{clearInterval(timer);db.removeChannel(channel)};
   },[account?.id]);
   const [editingCopy,setEditingCopy]=useState(null);
   const [copyError,setCopyError]=useState('');
   const [copyBusy,setCopyBusy]=useState(false);
   function openCopy(item){
     setCopyError('');
-    setEditingCopy({original:item,condition:item.condition,value:item.value??'',notes:item.notes||''});
+    setEditingCopy({original:item,findings:item.findings||[],rip:item.rip||null,condition:item.condition,value:item.value??'',notes:item.notes||''});
   }
   async function saveCopy(event){
     event.preventDefault();
     if(copyBusy || !editingCopy)return;
     const {original,condition,value,notes}=editingCopy;
-    const updated={...original,condition,value:value===''?null:Number(value),notes:notes.trim()};
+    const updated={...original,findings:editingCopy.findings,rip:editingCopy.rip,condition,value:value===''?null:Number(value),notes:notes.trim()};
     setCopyBusy(true);
     try{
       if(account){
@@ -584,6 +588,7 @@ export default function App({account=null,onProfileSave}:any) {
     triggerToast('Topic posted successfully to crate!');
   };
 
+  async function publishSpin(title,playing=true){setWinampTrack({title,playing});if(account){const {data,error}=await db.from('profiles').update({now_spinning:playing?title.slice(0,180):''}).eq('id',account.id).select().single();if(error)triggerToast(error.message);else onProfileSave(data)}}
   const [savingCopy,setSavingCopy]=useState(false);
   async function saveNewCopy(form){
     if(!form.title.trim() || !form.artist.trim())throw Error('Enter the artist and album title.');
@@ -621,6 +626,7 @@ export default function App({account=null,onProfileSave}:any) {
   };
 
   const activeAimFriend = friends.find((f) => f.id === activeAimFriendId) || friends[0];
+  const [lookupMatrix,setLookupMatrix]=useState(null);
   const activeRelease = releases[selectedReleaseId] || releases['rel-loveless'];
 
   const [shelfQuery, setShelfQuery] = useState('');
@@ -702,7 +708,7 @@ export default function App({account=null,onProfileSave}:any) {
             </button>
           </div>
 
-          <RetroPlayer track={winampTrack} me={account?.id} toggle={()=>setWinampTrack(p=>({...p,playing:!p.playing}))}/>
+          <Deck publish={publishSpin} playerRef={deckAudio} setPlaying={playing=>publishSpin(winampTrack.title,playing)}/><RetroPlayer track={winampTrack} me={account?.id} toggle={()=>{const audio=deckAudio.current;if(audio?.getAttribute('src')){if(audio.paused)audio.play().catch(e=>triggerToast(e.message));else audio.pause()}else if(winampTrack.title!=='Select a shelf copy or open an audio file')publishSpin(winampTrack.title,!winampTrack.playing)}}/>
 
           <button
             onClick={() => openAdd()}
@@ -720,6 +726,7 @@ export default function App({account=null,onProfileSave}:any) {
               { id: 'feed', label: '1. Dashboard & Forums (Crates)', icon: MessageSquare },
               { id: 'shelf', label: '2. My CD Shelf & Binder', icon: Disc, count: shelf.length },
               { id: 'trade', label: '3. Wantlist & Trades', icon: ShoppingBag, count: wantlist.length },
+              { id:'bins',label:'Bin sightings',icon:ShoppingBag },
               { id: 'release', label: '4. Release & Lyrics Hub', icon: Music },
               { id: 'room', label: '5. Listening Party Room', icon: Headphones, badge: 'LIVE' },
               { id: 'aim', label: '6. AIM Friends & IM', icon: Users, badge: account ? null : friends.filter(f=>f.status==='online').length }
@@ -819,7 +826,7 @@ export default function App({account=null,onProfileSave}:any) {
 
             {/* Posts List */}
             <div className="space-y-3">
-              {filteredPosts.map((post) => (
+              {selectedCrate==="c/BlindRatings" && account && <button className="bevel-btn p-2" onClick={()=>setActiveView("room")}>Join blind listening club</button>}{filteredPosts.map((post) => (
                 <article key={post.id} className="bg-[#f4f1ea] border border-[#627d98] shadow-sm overflow-hidden">
                   <div className="forum-header-bar text-white px-3 py-1.5 text-xs font-bold flex items-center justify-between">
                     <span className="font-mono text-[#fbbf24]">{post.crate}</span>
@@ -830,7 +837,7 @@ export default function App({account=null,onProfileSave}:any) {
                       <div className="w-10 h-10 bg-[#334e68] text-white font-bold text-sm mx-auto flex items-center justify-center mb-1">
                         {post.author.slice(0, 2).toUpperCase()}
                       </div>
-                      <div className="text-xs font-bold text-[#0369a1] underline truncate">@{post.author}</div>
+                      <div className="text-xs font-bold text-[#0369a1] underline truncate">@{post.profile?.username||post.author} {post.profile?.mood}</div>{post.profile?.away_message&&<small>{post.profile.away_message}</small>}{post.profile?.now_spinning&&<small className="block">♫ {post.profile.now_spinning}</small>}
                       <div className="text-[10px] text-[#486581]">{post.authorTitle}</div>
                     </div>
                     <div className="flex-1 min-w-0">
@@ -896,7 +903,7 @@ export default function App({account=null,onProfileSave}:any) {
               </div>
             </div>
 
-            <section aria-label="Shelf filters" className="flex flex-wrap items-end gap-3 bg-[#e6ecf2] bevel-out p-3 text-sm">
+            <Jacket shelf={shelf}/><section aria-label="Shelf filters" className="flex flex-wrap items-end gap-3 bg-[#e6ecf2] bevel-out p-3 text-sm">
               <label>Search shelf<input type="search" className="block bg-white bevel-in px-2 py-1" placeholder="Artist, album or pressing" value={shelfQuery} onChange={e=>{setShelfQuery(e.target.value);setBinderPage(0)}}/></label>
               <label>Format<select className="block bg-white bevel-in px-2 py-1" value={shelfFormat} onChange={e=>{setShelfFormat(e.target.value);setBinderPage(0)}}><option value="">All formats</option>{formats.map(format=><option key={format}>{format}</option>)}</select></label>
               <label><input type="checkbox" checked={tradeOnly} onChange={e=>{setTradeOnly(e.target.checked);setBinderPage(0)}}/> Open to trade only</label>
@@ -936,11 +943,11 @@ export default function App({account=null,onProfileSave}:any) {
                       {account && item.discogsId && <button className="bevel-btn px-2 py-1 mt-2 text-xs" aria-pressed={!!item.openToTrade} onClick={()=>toggleTrade(item)}>{item.openToTrade?'Open to trade · Turn off':'Mark open to trade'}</button>}
                       <div className="mt-3 pt-2 border-t border-dashed border-[#9fb3c8] flex items-center justify-between">
                         <span className="font-mono text-[10px] px-1.5 bg-white border border-[#94a3b8] font-bold">
-                          {item.condition}
+                          {item.condition}{item.rip && " · Log reports 100% AccurateRip"}
                         </span>
                         <button
                           onClick={() => {
-                            setWinampTrack({ title: `${item.artist} - ${item.title} [${item.pressing}]`, playing: true });
+                            publishSpin(item.artist+" — "+item.title);
                             triggerToast(`Now playing "${item.title}" in Winamp!`);
                           }}
                           className="bevel-btn px-2.5 py-1 text-xs font-bold text-[#102a43] cursor-pointer"
@@ -957,7 +964,7 @@ export default function App({account=null,onProfileSave}:any) {
             {shelfViewMode==='binder' && <ZipBinder items={visibleShelf} order={orderedIds} saveOrder={setBinderOrder}
               filtered={!!(shelfQuery.trim()||shelfFormat||tradeOnly)} page={binderPage} setPage={setBinderPage}
               onAdd={openAdd} onDetails={openCopy} playing={winampTrack.playing}
-              onSpin={disc=>setWinampTrack({title:disc.artist+' — '+disc.title,playing:true})}/>}
+              onSpin={disc=>publishSpin(disc.artist+' — '+disc.title)}/>}
 
           </div>
         )}
@@ -998,15 +1005,17 @@ export default function App({account=null,onProfileSave}:any) {
         {/* ================================================================
             VIEW 4: RELEASE & LYRICS HUB
         ================================================================ */}
+        {activeView==='bins' && account && <BinBoard me={account.id}/>}
         {activeView === 'release' && (
           <div className="space-y-4">
+            {account&&<details><summary>Look up a pressing for the matrix decoder</summary><DiscogsLookup onImport={setLookupMatrix}/>{lookupMatrix&&<p>{lookupMatrix.artist} — {lookupMatrix.title} · {lookupMatrix.pressing}</p>}</details>}{account&&<MatrixLab key={lookupMatrix?.discogsId||activeRelease.id} releaseKey={lookupMatrix?"discogs-"+lookupMatrix.discogsId:activeRelease.id} discogsId={lookupMatrix?.discogsId||activeRelease.discogsId} me={account.id}/>}
             {/* Release Selector Bar */}
             <div className="bg-[#d9e2ec] border border-[#829ab1] p-2 flex items-center gap-2 overflow-x-auto">
               <span className="text-xs font-bold text-[#243b53] shrink-0">Select Release:</span>
               {Object.values(releases).map((rel) => (
                 <button
                   key={rel.id}
-                  onClick={() => setSelectedReleaseId(rel.id)}
+                  onClick={() => {setLookupMatrix(null);setSelectedReleaseId(rel.id)}}
                   className={`px-3 py-1 text-xs whitespace-nowrap cursor-pointer ${
                     rel.id === activeRelease.id ? 'bg-[#334e68] text-white font-bold' : 'bevel-btn text-[#102a43]'
                   }`}
@@ -1194,8 +1203,9 @@ export default function App({account=null,onProfileSave}:any) {
       {editingCopy && <dialog open aria-label="Copy details" className="fixed inset-0 z-50 m-auto w-[min(92vw,30rem)] max-h-[85vh] overflow-auto bg-[#ece9d8] bevel-out shadow-xl p-4">
         <h2 className="font-bold">{editingCopy.original.artist} — {editingCopy.original.title}</h2>
         <p className="text-sm">{editingCopy.original.format} · {editingCopy.original.pressing}</p>
-        {account && editingCopy.original.discogsId && <MatrixDirectory key={editingCopy.original.discogsId} releaseId={editingCopy.original.discogsId}/>}
+        {account && editingCopy.original.discogsId && <><MatrixLab releaseKey={"discogs-"+editingCopy.original.discogsId} discogsId={editingCopy.original.discogsId} me={account.id}/><MatrixDirectory key={editingCopy.original.discogsId} releaseId={editingCopy.original.discogsId}/></>}
         {editingCopy.original.tracks?.length>0 && <details className="my-2"><summary>Tracklist ({editingCopy.original.tracks.length})</summary><ol>{editingCopy.original.tracks.map((t,i)=><li key={i}>{t.position} {t.title} {t.duration}</li>)}</ol></details>}
+        <RipLog result={editingCopy.rip} onChange={rip=>setEditingCopy(p=>({...p,rip}))}/><Grading value={editingCopy.findings} onChange={(findings,condition)=>setEditingCopy(p=>({...p,findings,condition}))}/>
         <form onSubmit={saveCopy} className="space-y-3 mt-3">
           <label className="block">Condition <select value={editingCopy.condition} onChange={e=>setEditingCopy({...editingCopy,condition:e.target.value})}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(v=><option key={v}>{v}</option>)}</select></label>
           <label className="block">Estimated value ($) <input type="number" step="0.01" min="0" className="bg-white bevel-in p-1" value={editingCopy.value} onChange={e=>setEditingCopy({...editingCopy,value:e.target.value})}/></label>
@@ -1273,7 +1283,7 @@ export default function App({account=null,onProfileSave}:any) {
                 </div>
               </div>
 
-              <label className="block">Copy condition<select className="ml-2 bg-white p-1" value={addForm.condition} onChange={e=>setAddForm(p=>({...p,condition:e.target.value}))}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(c=><option key={c}>{c}</option>)}</select></label>
+              <RipLog result={addForm.rip} onChange={rip=>setAddForm(p=>({...p,rip}))}/><Grading value={addForm.findings} onChange={(findings,condition)=>setAddForm(p=>({...p,findings,condition}))}/><label className="block">Copy condition<select className="ml-2 bg-white p-1" value={addForm.condition} onChange={e=>setAddForm(p=>({...p,condition:e.target.value}))}>{["Ungraded","M","NM","VG+","VG","G+","G","F","P"].map(c=><option key={c}>{c}</option>)}</select></label>
               <label className="block"><input type="checkbox" checked={addForm.openToTrade} onChange={e=>setAddForm(p=>({...p,openToTrade:e.target.checked}))}/> Open to trade</label>
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setShowAddModal(false)} className="bevel-btn px-4 py-1.5 font-bold cursor-pointer">Cancel</button>

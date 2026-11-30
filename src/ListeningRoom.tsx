@@ -1,3 +1,4 @@
+import BlindClub from './BlindClub';
 import React,{useEffect,useRef,useState} from 'react';
 import {db} from './backend';
 const emotes=['💿','♫','💔'];
@@ -43,7 +44,7 @@ export default function ListeningRoom({me}){
     <p>{current?'Now playing · '+current.room_tracks.title:'The room queue is empty.'} {current && Math.floor((now-Date.parse(current.starts))/1000)+'s / 48s'}</p>
     <audio ref={player} preload="auto" src={current?'/api/room-audio?track='+encodeURIComponent(current.track):undefined} onError={()=>setNotice('Room audio could not load.')}/>
     <button className="bevel-btn p-1" onClick={toggleAudio}>{listening?'Mute room':'Listen to room'}</button>
-    <h3 className="font-bold">DJ rotation</h3><p>{dj?'On deck · @'+dj.profiles.username:'The DJ booth is open.'}</p>
+    <BlindClub me={me}/><h3 className="font-bold">DJ rotation</h3><p>{dj?'On deck · @'+dj.profiles.username:'The DJ booth is open.'}</p>
     {slots.filter(s=>s!==dj).map(s=><p key={s.starts}>@{s.profiles.username} · {new Date(s.starts).toLocaleTimeString()}</p>)}
     <button className="bevel-btn p-1" disabled={busy||slots.some(s=>s.member===me && Date.parse(s.ends)>now)} onClick={()=>action('join_dj_rotation')}>Join one-hour DJ rotation</button>
     {dj?.member===me && <div><h3>Queue an original Spindle track</h3>{tracks.map(t=><button className="bevel-btn p-1 m-1" key={t.id} disabled={busy} onClick={()=>action('queue_room_track',{track_id:t.id})}>+ {t.title}</button>)}</div>}

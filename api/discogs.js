@@ -29,6 +29,6 @@ export default async function handler(req,res) {
     const data=await upstream.json();
     res.setHeader('Cache-Control','public, s-maxage=300');
     if(url.pathname === '/database/search') return res.json({nextPage:Number(page)<Math.min(data.pagination?.pages||0,99999)?Number(page)+1:null,results:data.results.map(r=>({id:r.id,title:r.title,year:r.year,country:r.country,format:r.format,catalogNumber:r.catno,genres:r.genre||[],styles:r.style||[]}))});
-    return res.json({discogsId:data.id,genres:data.genres||[],styles:data.styles||[],title:data.title,artist:data.artists_sort,year:data.year||'',format:data.formats?.[0]?.name||'Other',pressing:data.labels?.[0]?.catno||'',cover:data.images?.[0]?.uri||'',tracks:(data.tracklist||[]).map(t=>({position:t.position,title:t.title,duration:t.duration}))});
+    return res.json({discogsId:data.id,matrices:(data.identifiers||[]).filter(i=>i.type==="Matrix / Runout").map(i=>i.value),editions:(data.formats||[]).flatMap(f=>f.descriptions||[]).filter(d=>/repress|club edition|first press/i.test(d)),genres:data.genres||[],styles:data.styles||[],title:data.title,artist:data.artists_sort,year:data.year||'',format:data.formats?.[0]?.name||'Other',pressing:data.labels?.[0]?.catno||'',cover:data.images?.[0]?.uri||'',tracks:(data.tracklist||[]).map(t=>({position:t.position,title:t.title,duration:t.duration}))});
   } catch {return res.status(502).json({error:'Discogs is temporarily unavailable.'});}
 }

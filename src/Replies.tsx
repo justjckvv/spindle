@@ -2,7 +2,7 @@ import {retroSound} from './Retro';
 import React, {useEffect, useState} from 'react';
 import {db} from './backend';
 
-const fields = 'id,body,created_at,profiles(username)';
+const fields = 'id,body,created_at,profiles(username,mood,away_message)';
 export default function Replies({threadId, userId, initiallyOpen=false}) {
   const [open,setOpen] = useState(initiallyOpen);
   const [rows,setRows] = useState([]);
@@ -43,7 +43,7 @@ export default function Replies({threadId, userId, initiallyOpen=false}) {
   return <section className="border-t border-[#bcccdc] p-3 text-sm">
     <button aria-expanded={open} onClick={()=>setOpen(!open)} className="bevel-btn px-3 py-1">{open?'Hide replies':(userId?'View replies / Reply':'View replies')}</button>
     {open && <div className="mt-2 space-y-2">{rows.map(row=><div key={row.id} className="border-l-2 border-[#829ab1] pl-2">
-      <strong>@{row.profiles?.username || 'Member'}</strong> <time className="text-xs" dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time>
+      <strong>@{row.profiles?.username || 'Member'} {row.profiles?.mood}</strong> {row.profiles?.away_message}  <time className="text-xs" dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time>
       <p className="whitespace-pre-wrap break-words">{row.body}</p></div>)}
       {userId && <form onSubmit={send}><textarea aria-label="Your reply" required maxLength={10000} disabled={sending} placeholder="Reply to this thread…" className="w-full bevel-in bg-white p-2" value={draft} onChange={e=>setDraft(e.target.value)}/>
       <button disabled={sending||!draft.trim()} className="bevel-btn px-3 py-1">{sending?'Posting…':'Post reply'}</button></form>}
