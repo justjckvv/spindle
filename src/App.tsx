@@ -1025,7 +1025,7 @@ export default function App({account=null,onProfileSave}:any) {
         {activeView==='trade' && <ChainMixtape username={account?.username || 'jckv'}/>}
         {activeView==='trade' && <BehindBooklet/>}
         {activeView==='trade' && <TraderPassport username={account?.username || 'jckv'}/>}
-        {activeView==='trade' && <RecordStoreBag/>}
+        {activeView==='trade' && account && <RecordStoreBag key={account.id} me={account.id} onDesk={peer=>{setTradeChat({peer,draft:''});setActiveView('aim')}}/>}
         {activeView==='trade' && account && <><MysterySwap me={account.id} onChat={peer=>{setTradeChat({peer,draft:''});setActiveView('aim')}} onForum={()=>{setSelectedCrate('c/BlindRatings');setActiveView('feed')}}/><TradingBoard me={account.id} shelf={shelf} onDesk={name=>{setTradeChat({screenName:name});setActiveView('aim')}}/></>}
         {activeView==='bins' && account && <BinBoard me={account.id}/>}
         {activeView === 'release' && (
