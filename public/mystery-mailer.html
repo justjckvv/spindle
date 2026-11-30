@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SPINDLE — Interactive CD Mailer &amp; Unboxing Simulator</title>
+  <style>
+    /* =====================================================================
+       WINDOWS 98 / RETRO DESKTOP DESIGN TOKENS
+       ===================================================================== */
+    :root {
+      --win-gray: #c0c0c0;
+      --win-panel: #d4d0c8;
+      --win-light: #ffffff;
+      --win-shadow: #808080;
+      --win-dark: #404040;
+      --win-navy: #000080;
+      --win-navy-grad: #1084d0;
+      --font-ui: "Tahoma", "MS Sans Serif", "Verdana", Arial, sans-serif;
+      --font-mono: "Courier New", Courier, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 12px;
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      color: #000000;
+      background-color: #2b3a4a;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 24px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 24px),
+        radial-gradient(circle at 50% 30%, #3a4b5c 0%, #1c252d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Windows 98 Main Window Container */
+    .win-window {
+      width: 100%;
+      max-width: 680px;
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bevel-out {
+      background-color: var(--win-panel);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-shadow);
+      border-bottom: 2px solid var(--win-dark);
+    }
+
+    .bevel-in {
+      background-color: #ffffff;
+      border-top: 2px solid var(--win-shadow);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+    }
+
+    /* Titlebar */
+    .win-titlebar {
+      background: linear-gradient(90deg, var(--win-navy) 0%, var(--win-navy-grad) 100%);
+      color: #ffffff;
+      padding: 4px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: bold;
+    }
+
+    .win-titlebar-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .win-title-controls {
+      display: flex;
+      gap: 2px;
+    }
+
+    .win-sys-btn {
+      width: 16px;
+      height: 15px;
+      background: var(--win-gray);
+      border-top: 1px solid var(--win-light);
+      border-left: 1px solid var(--win-light);
+      border-right: 1px solid var(--win-dark);
+      border-bottom: 1px solid var(--win-dark);
+      color: #000000;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    /* Toolbar / Instructions Status */
+    .sim-toolbar {
+      background-color: var(--win-panel);
+      border-bottom: 1px solid var(--win-shadow);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-indicator {
+      font-weight: bold;
+      color: #000080;
+      font-size: 11.5px;
+    }
+
+    .btn-98 {
+      background-color: var(--win-gray);
+      border-top: 2px solid var(--win-light);
+      border-left: 2px solid var(--win-light);
+      border-right: 2px solid var(--win-dark);
+      border-bottom: 2px solid var(--win-dark);
+      color: #000000;
+      font-family: var(--font-ui);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      cursor: pointer;
+    }
+    .btn-98:active {
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      background-color: #b4b4b4;
+    }
+
+    /* Main Stage Workspace */
+    .sim-stage {
+      position: relative;
+      width: 100%;
+      height: 380px;
+      background-color: #384654;
+      background-image: radial-gradient(#48596b 1px, transparent 1px);
+      background-size: 12px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Cardboard Bubble Mailer */
+    .mailer-bag {
+      position: relative;
+      width: 380px;
+      height: 280px;
+      background-color: #c29b68;
+      background-image: repeating-linear-gradient(45deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 2px, transparent 2px, transparent 8px);
+      border: 3px solid #8c673e;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    /* Shipping Label */
+    .shipping-label {
+      position: absolute;
+      top: 25px;
+      left: 30px;
+      width: 170px;
+      height: 90px;
+      background: #fdfbf7;
+      border: 1px dashed #4b5563;
+      padding: 6px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #1f2937;
+      box-shadow: 1px 1px 4px rgba(0,0,0,0.2);
+      pointer-events: none;
+    }
+
+    /* Packing Tape Strip */
+    .packing-tape {
+      position: absolute;
+      top: 130px;
+      left: 15px;
+      right: 15px;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.65);
+      border-top: 1px dashed rgba(0,0,0,0.3);
+      border-bottom: 1px dashed rgba(0,0,0,0.3);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: bold;
+      color: #1e3a8a;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+      transition: transform 0.3s ease, opacity 0.4s ease;
+      z-index: 10;
+    }
+    .packing-tape:hover {
+      background: rgba(255, 255, 255, 0.85);
+    }
+    .packing-tape.peeled {
+      transform: translateY(-80px) rotate(-4deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* CD Jewel Case sliding out */
+    .jewel-case {
+      position: absolute;
+      width: 220px;
+      height: 220px;
+      background: #111827;
+      border: 2px solid #cbd5e1;
+      border-radius: 2px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      transition: transform 0.8s cubic-bezier(0.2, 1.2, 0.4, 1);
+      transform: translateY(110px); /* Hidden inside mailer initially */
+      z-index: 5;
+      cursor: pointer;
+    }
+    .jewel-case.pulled-out {
+      transform: translateY(0px) scale(1.05);
+    }
+    .jewel-case.opened {
+      transform: translateY(0px) scale(1.08) rotateY(-25deg);
+    }
+
+    .jewel-spine {
+      background: repeating-linear-gradient(180deg, #1f2937 0px, #1f2937 3px, #4b5563 3px, #4b5563 4px);
+      border-right: 1px solid #64748b;
+    }
+
+    .jewel-cover {
+      position: relative;
+      background: #0f172a;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px;
+    }
+
+    .cover-art-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #be185d 0%, #1e3a8a 100%);
+      opacity: 0.9;
+    }
+
+    .cover-glare {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.35) 0%, rgba(255,255,255,0) 50%);
+      pointer-events: none;
+    }
+
+    /* Inside Tray & CD Disc */
+    .inner-tray {
+      position: absolute;
+      inset: 0;
+      background: #1e293b;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+    }
+    .jewel-case.opened .inner-tray {
+      display: flex;
+    }
+
+    .cd-disc {
+      width: 160px;
+      height: 160px;
+      background: radial-gradient(circle, #0f172a 18%, #cbd5e1 20%, #94a3b8 48%, #0f172a 50%, #e2e8f0 75%, #475569 100%);
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinDisc 6s linear infinite paused;
+    }
+    .cd-disc.spinning {
+      animation-play-state: running;
+    }
+    @keyframes spinDisc {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .cd-center-hole {
+      width: 26px;
+      height: 26px;
+      background: #1e293b;
+      border: 2px solid #94a3b8;
+      border-radius: 50%;
+    }
+
+    /* Bottom Winamp Player Deck */
+    .winamp-deck {
+      background: #191d24;
+      color: #00ff66;
+      border-top: 2px solid var(--win-dark);
+      border-left: 2px solid var(--win-dark);
+      border-right: 2px solid var(--win-light);
+      border-bottom: 2px solid var(--win-light);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .lcd-screen {
+      background: #000000;
+      border: 1px solid #4b5563;
+      padding: 4px 8px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 16px;
+      width: 28px;
+    }
+    .eq-bar {
+      width: 4px;
+      background: #22c55e;
+      height: 4px;
+      transition: height 0.1s ease;
+    }
+  [hidden]{display:none!important}.cd-disc>:is(b,span,small){position:absolute;width:76%;text-align:center;color:#101726;background:#eee9;line-height:1.1;overflow-wrap:anywhere;overflow:hidden;max-height:30px}.cd-disc b{top:17%;font-size:14px}.cd-disc span{top:64%;font-size:12px}.cd-disc small{top:82%;font:9px monospace}.mailer-bag{max-width:94vw}.shipping-label{height:auto}#clue{font:italic 14px Georgia}.jewel-case:not(.pulled-out){transform:translateY(65px) scale(.72)}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</head>
+<body>
+
+  <div class="win-window" role="main">
+    <!-- Titlebar -->
+    <div class="win-titlebar">
+      <div class="win-titlebar-left">
+        <span>📦</span>
+        <span>SPINDLE — Mystery Mailer Unboxing Simulator</span>
+      </div>
+      <div class="win-title-controls">
+        <button class="win-sys-btn" onclick="resetUnboxing()" title="Reset">_</button>
+        <button class="win-sys-btn" onclick="resetUnboxing()">×</button>
+      </div>
+    </div>
+
+    <!-- Toolbar instructions -->
+    <div class="sim-toolbar">
+      <div id="stepInstruction" class="step-indicator">
+        Step 1: Click packing tape to peel open the mailer.
+      </div>
+      <button class="btn-98" onclick="resetUnboxing()">🔄 Reset Mailer</button>
+    </div>
+
+    <!-- Interactive Stage -->
+    <div class="sim-stage" id="simStage">
+      <div class="mailer-bag" id="mailerBag">
+        <!-- Shipping Label -->
+        <div class="shipping-label">
+          <strong>TO:</strong> You<br><strong>FROM:</strong> <span id="sender"></span><p id="clue"></p></div>
+
+        <!-- Packing Tape -->
+        <div id="packingTape" class="packing-tape" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();advance()}" onclick="advance()">
+          [ CLICK TO PEEL TAPE ]
+        </div>
+
+        <!-- Jewel Case -->
+        <div id="jewelCase" class="jewel-case" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();advance()}" onclick="advance()">
+          <div class="jewel-spine"></div>
+          <div class="jewel-cover">
+            <div class="cover-art-bg"></div>
+            <div style="position: relative; z-index: 2; color: #ffffff;">
+              <div style="font-size: 9px; font-family: var(--font-mono); color: #f472b6;">SPINDLE</div>
+              <div style="font-size: 13px; font-weight: bold; margin-top: 2px;" id="coverArtist"></div>
+              <div style="font-size: 11px; color: #cbd5e1;" id="coverTitle"></div>
+            </div>
+            <div style="position: relative; z-index: 2; font-size: 9.5px; font-family: var(--font-mono); color: #94a3b8;">
+              Click to Open Case ➔
+            </div>
+            <div class="cover-glare"></div>
+          </div>
+
+          <!-- Opened Tray & CD -->
+          <div class="inner-tray">
+            <div id="cdDisc" class="cd-disc">
+              <b id="disc-artist"></b><span id="disc-album"></span><small id="disc-catalog"></small><div class="cd-center-hole"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Winamp Bottom Deck -->
+    <div class="winamp-deck">
+      <div class="lcd-screen">
+        <div class="eq-bars" id="eqBars">
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+          <div class="eq-bar"></div>
+        </div>
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-size: 9.5px; color: #9ca3af;">WINAMP 2.91 AUDIO PLAYER</div>
+          <div id="trackLabel" style="font-size: 11px; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            Waiting to unbox mailer...
+          </div>
+        </div>
+      </div>
+      <button id="playBtn" class="btn-98" onclick="togglePlayback()" disabled>▶ Play</button>
+    </div>
+  </div>
+
+<script>
+const params=new URLSearchParams(location.hash.slice(1));
+const artist=params.get('artist')||'Slowdive',album=params.get('album')||'Souvlaki',catalog=params.has('artist')?(params.get('catalog')||''):'CRECD 139';
+const el=id=>document.getElementById(id);
+let stage=0,spinning=false;
+function advance(){stage=Math.min(3,stage+1);render()}
+function resetUnboxing(){stage=0;spinning=false;render()}
+function togglePlayback(){spinning=!spinning;render()}
+function render(){
+ const revealed=stage>=2,opened=stage===3;
+ el('packingTape').hidden=stage!==0;
+ el('jewelCase').style.visibility=stage?'visible':'hidden';
+ el('jewelCase').classList.toggle('pulled-out',revealed);el('jewelCase').classList.toggle('opened',opened);
+ el('jewelCase').setAttribute('aria-label',stage===1?'Pull out CD':'Open jewel case');
+ el('coverArtist').textContent=revealed?artist:'Pull out CD';el('coverTitle').textContent=revealed?album:'';
+ for(const [key,value] of Object.entries({artist,album,catalog}))el('disc-'+key).textContent=opened?value:'';
+ el('stepInstruction').textContent=['Peel the tape to open the mailer.','Pull out the CD.','Open the jewel case.','Unboxed!'][stage];
+ el('trackLabel').textContent=revealed?[artist,album,catalog].filter(Boolean).join(' — '):'Waiting to unbox mailer…';
+ el('cdDisc').classList.toggle('spinning',spinning);el('playBtn').disabled=!opened;el('playBtn').textContent=spinning?'Stop disc':'Spin disc';
+}
+el('sender').textContent=params.get('from')||'@kev_shields_fan';
+el('clue').textContent=params.get('clue')||'Open after dark.';
+render();
+</script></body></html>
