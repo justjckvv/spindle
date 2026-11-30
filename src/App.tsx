@@ -1,3 +1,4 @@
+import MatrixDetective from './MatrixDetective';
 import HaulReceipt from './HaulReceipt';
 import TraderPassport from './TraderPassport';
 import BehindBooklet from './BehindBooklet';
@@ -839,6 +840,7 @@ export default function App({account=null,onProfileSave}:any) {
             {/* Posts List */}
             <div className="space-y-3">
               {selectedCrate==='c/Digging' && <HaulReceipt username={account?.username || 'jckv'}/>}
+              {selectedCrate==='c/Digging' && <MatrixDetective/>}
               {selectedCrate==="c/BlindRatings" && account && <button className="bevel-btn p-2" onClick={()=>setActiveView("room")}>Join blind listening club</button>}{filteredPosts.map((post) => (
                 <article key={post.id} className="bg-[#f4f1ea] border border-[#627d98] shadow-sm overflow-hidden">
                   <div className="forum-header-bar text-white px-3 py-1.5 text-xs font-bold flex items-center justify-between">
