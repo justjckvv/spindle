@@ -1,3 +1,4 @@
+import ChainMixtape from './ChainMixtape';
 import Underground from './Underground';
 import {MysterySwap,TradingBoard} from './Rituals';
 import Deck from './Deck';
@@ -1014,6 +1015,7 @@ export default function App({account=null,onProfileSave}:any) {
             VIEW 4: RELEASE & LYRICS HUB
         ================================================================ */}
         {activeView==='underground' && <Underground account={account} shelf={shelf} onSpin={publishSpin}/>}
+        {activeView==='trade' && <ChainMixtape username={account?.username || 'jckv'}/>}
         {activeView==='trade' && account && <><MysterySwap me={account.id} onChat={peer=>{setTradeChat({peer,draft:''});setActiveView('aim')}} onForum={()=>{setSelectedCrate('c/BlindRatings');setActiveView('feed')}}/><TradingBoard me={account.id} shelf={shelf} onDesk={name=>{setTradeChat({screenName:name});setActiveView('aim')}}/></>}
         {activeView==='bins' && account && <BinBoard me={account.id}/>}
         {activeView === 'release' && (
