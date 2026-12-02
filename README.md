@@ -13,3 +13,6 @@ Profiles include a screen name, joined date, HTTPS avatar URL and Now Spinning s
 
 ## Deployment
 The production site is https://spindle-seven.vercel.app. The Vercel project is spindle, with the Vite preset. Production source is on the main branch of justjckvv/spindle.
+
+### Trade Feedback upgrade
+Apply `supabase/trade_feedback_review.sql` after `supabase/bundle_trades.sql` and before deploying the upgraded frontend. New Trade Desk receipts link to the accepted copy snapshots (including bundles). Earlier or manually recorded receipts still support reviews but have no linked copy notes. Written reviews are visible to signed-in members; the composer shows that audience before posting.

@@ -1,4 +1,4 @@
-import {Scores} from './TradeFeedback';
+import {ProfileFeedback, Scores} from './TradeFeedback';
 import React,{useState,useEffect} from 'react';
 import {db} from './backend';
 
@@ -33,6 +33,7 @@ export default function Profile({account,onSave}) {
     <label className="block">Buddy mood <select value={mood} onChange={e=>setMood(e.target.value)}>{Object.entries({'':'None','♫':'Spinning','☾':'Away','♥':'In love','★':'Inspired','☕':'Digging'}).map(([v,t])=><option key={t} value={v}>{v} {t}</option>)}</select></label><Scores member={account.id}/><label className="block">Away message or song quote<input className="block bg-white bevel-in p-2 w-full" maxLength={160} value={away} onChange={e=>setAway(e.target.value)}/></label>
     <label className="block">Now spinning<input className="block bg-white bevel-in p-2 w-full" maxLength={180} value={status} onChange={e=>setStatus(e.target.value)}/></label>
     <button className="bevel-btn px-3 py-1">Save profile</button><p role="status">{message}</p></form>
+    <section className="bg-[#f4f1ea] bevel-out p-4" aria-label="Your trade reviews"><ProfileFeedback member={account.id}/></section>
     <section className="bg-[#f4f1ea] bevel-out p-4 space-y-3">
       <h2 className="font-bold">Collector directory</h2>
       <label className="block">Find a collector<input className="block bg-white bevel-in p-2 w-full" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search screen names"/></label>
@@ -40,7 +41,15 @@ export default function Profile({account,onSave}) {
       <ul className="space-y-2">{members.filter(m=>m.username.toLowerCase().includes(search.toLowerCase())).map(m=><li key={m.id} className="border-b p-2">
         <details><summary className="cursor-pointer font-bold">@{m.username}</summary>
         {m.avatar_url?.startsWith('https://')&&<img src={m.avatar_url} alt="" referrerPolicy="no-referrer" className="w-12 h-12 object-cover" loading="lazy"/>}
-        <p>Member since {new Date(m.joined_at).toLocaleDateString()}</p><p>Now spinning: {m.now_spinning||'Nothing listed'}</p></details>
+        <p>Member since {new Date(m.joined_at).toLocaleDateString()}</p><p>Now spinning: {m.now_spinning||'Nothing listed'}</p><MemberFeedback member={m.id}/></details>
       </li>)}</ul>
     </section></div>
+}
+
+function MemberFeedback({member}) {
+  const [opened, setOpened] = useState(false);
+  return <details onToggle={e => {if (e.currentTarget.open) setOpened(true);}}>
+    <summary>Trade reviews</summary>
+    {opened && <><Scores member={member}/><ProfileFeedback member={member}/></>}
+  </details>;
 }

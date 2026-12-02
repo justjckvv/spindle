@@ -32,7 +32,7 @@ function Conversation({me,peer,initialDraft}) {
   }
   return <section className="bg-[#ece9d8] bevel-out p-3"><h3 className="aim-header-bar text-white p-2 font-bold">Instant message with @{peer.username}</h3>
     <div role="log" className="bevel-in bg-white p-3 my-2 max-h-80 min-h-44 overflow-y-auto">{rows.map(m=><p key={m.id} className="break-words whitespace-pre-wrap"><strong>{m.sender_id===me?'You':peer.username}</strong> <small>{new Date(m.created_at).toLocaleString()}</small> {m.body}</p>)}</div>
-    <form onSubmit={send} className="flex gap-2"><input aria-label="Private message" placeholder="Write an IM…" maxLength={4000} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} className="bevel-in bg-white min-w-0 flex-1 p-2"/><button disabled={busy||!draft.trim()} className="bevel-btn px-3">Send IM</button></form>{error&&<p role="alert">{error}</p>}<TradeDeskButton me={me} peer={peer}/><TradeFeedback me={me} peer={peer.id}/></section>
+    <form onSubmit={send} className="flex gap-2"><input aria-label="Private message" placeholder="Write an IM…" maxLength={4000} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} className="bevel-in bg-white min-w-0 flex-1 p-2"/><button disabled={busy||!draft.trim()} className="bevel-btn px-3">Send IM</button></form>{error&&<p role="alert">{error}</p>}<TradeDeskButton me={me} peer={peer}/><TradeFeedback me={me} peer={peer}/></section>
 }
 
 export default function Messenger({me,tradeChat=null}){
