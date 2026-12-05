@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Disc, Mail } from 'lucide-react';
 import { db } from './backend';
 import App from './App';
+import {ModerationProvider} from './Moderation';
 import PublicForum from './PublicForum';
 import './auth.css';
 
@@ -16,6 +17,7 @@ export default function Auth() {
   });
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [banned, setBanned] = useState(false);
   const [loading, setLoading] = useState(Boolean(db));
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
@@ -29,7 +31,7 @@ export default function Auth() {
     const { data } = db.auth.onAuthStateChange((_event, next) => {
       if (_event === 'PASSWORD_RECOVERY') setMode('newPassword');
       setSession(next);
-      if (!next) { setProfile(null); setLoading(false); }
+      if (!next) { setProfile(null); setBanned(false); setLoading(false); }
     });
     return () => data.subscription.unsubscribe();
   }, []);
@@ -42,6 +44,7 @@ export default function Auth() {
       .then(({data, error}) => {
         if (!active) return;
         setProfile(data);
+        setBanned(error?.code==='42501' && error.message==='This SPINDLE account is banned.');
         setMessage(error?.message || '');
         setLoading(false);
       });
@@ -117,7 +120,14 @@ export default function Auth() {
       <button className="auth-switch" disabled={pending} onClick={()=>switchMode('signin')}>{mode==='passwordSaved'?'Continue to Spindle':'Back to sign in'}</button>
     </div></section></main>;
   }
-  if (session && profile) return <App key={session.user.id} account={profile} onProfileSave={setProfile}/>;
+  if (session && banned) return <main className="auth-stage"><section className="auth-window">
+    <header><Disc size={22}/> SPINDLE</header><div className="auth-body">
+    <h1>Account banned</h1><p>This account cannot use SPINDLE member features.</p>
+    <button type="button" onClick={()=>db.auth.signOut({scope:'local'})}>Sign out</button>
+  </div></section></main>;
+  if (session && profile) return <ModerationProvider key={session.user.id} member={session.user.id}>
+    <App account={profile} onProfileSave={setProfile}/>
+  </ModerationProvider>;
   if(!session && browsing)return <PublicForum onBack={()=>setBrowsing(false)}/>;
   const confirming = !session && mode === 'confirm';
   const title = session ? 'Choose your screen name' : confirming ? 'Check your inbox' : mode === 'signup' ? 'Join the crate' : 'Welcome back';

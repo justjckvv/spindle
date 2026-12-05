@@ -13,3 +13,6 @@ Profiles include a screen name, joined date, HTTPS avatar URL and Now Spinning s
 
 ## Deployment
 The production site is https://spindle-seven.vercel.app. The Vercel project is spindle, with the Vite preset. Production source is on the main branch of justjckvv/spindle.
+
+### Administrator moderation
+Apply `supabase/moderation.sql` before deploying the moderation UI. Assign an initial admin by inserting the verified account UUID into `spindle_moderation.administrators` from the database console; clients cannot grant roles. The user’s profile and directory show Administrator. Open a collector in the directory to ban or unban, or delete forum topics/replies and AIM messages in conversations you can already access. Bans block signed-in member access, not anonymous browsing of public pages. Moderation actions are audited without retaining the deleted text. Keep the pre-request guard when configuring PostgREST, and add the same restrictive ban policy on any new member-accessible tables.

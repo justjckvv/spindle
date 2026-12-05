@@ -1,18 +1,20 @@
 import {TradeDeskButton} from './TradeDesk';
 import TradeFeedback from './TradeFeedback';
-import React, {useState,useEffect} from 'react';
+import React, {useState,useEffect,useRef} from 'react';
+import {ModerationButton} from './Moderation';
 import {db} from './backend';
 
 function Conversation({me,peer,initialDraft}) {
   const [rows,setRows]=useState([]), [draft,setDraft]=useState(initialDraft), [error,setError]=useState(''), [busy,setBusy]=useState(false);
+  const sequence=useRef(0);
   useEffect(()=>{
-    let active=true, version=0;
+    let active=true;
     async function refresh(){
-      const request=++version;
+      const request=++sequence.current;
       const result=await db.from('messages').select('id,sender_id,body,created_at')
         .or(`and(sender_id.eq.${me},recipient_id.eq.${peer.id}),and(sender_id.eq.${peer.id},recipient_id.eq.${me})`)
         .order('created_at',{ascending:false}).limit(100);
-      if(!active || request!==version)return;
+      if(!active || request!==sequence.current)return;
       if(result.error)setError(result.error.message);else setRows(result.data.reverse());
     }
     refresh();
@@ -27,11 +29,13 @@ function Conversation({me,peer,initialDraft}) {
     try{
       const {data,error}=await db.from('messages').insert({sender_id:me,recipient_id:peer.id,body:draft.trim()}).select('id,sender_id,body,created_at').single();
       if(error)throw error;
+      sequence.current++;
       setRows(prev=>prev.some(m=>m.id===data.id)?prev:[...prev,data]);setDraft('');
     }catch(e){setError(e.message)}finally{setBusy(false)}
   }
   return <section className="bg-[#ece9d8] bevel-out p-3"><h3 className="aim-header-bar text-white p-2 font-bold">Instant message with @{peer.username}</h3>
-    <div role="log" className="bevel-in bg-white p-3 my-2 max-h-80 min-h-44 overflow-y-auto">{rows.map(m=><p key={m.id} className="break-words whitespace-pre-wrap"><strong>{m.sender_id===me?'You':peer.username}</strong> <small>{new Date(m.created_at).toLocaleString()}</small> {m.body}</p>)}</div>
+    <div role="log" className="bevel-in bg-white p-3 my-2 max-h-80 min-h-44 overflow-y-auto">{rows.map(m=><p key={m.id} className="break-words whitespace-pre-wrap"><strong>{m.sender_id===me?'You':peer.username}</strong> <small>{new Date(m.created_at).toLocaleString()}</small> {m.body} <ModerationButton action="delete_im" target={m.id}
+      onDone={()=>{sequence.current++;setRows(previous=>previous.filter(message=>message.id!==m.id));}}/></p>)}</div>
     <form onSubmit={send} className="flex gap-2"><input aria-label="Private message" placeholder="Write an IM…" maxLength={4000} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} className="bevel-in bg-white min-w-0 flex-1 p-2"/><button disabled={busy||!draft.trim()} className="bevel-btn px-3">Send IM</button></form>{error&&<p role="alert">{error}</p>}<TradeDeskButton me={me} peer={peer}/><TradeFeedback me={me} peer={peer.id}/></section>
 }
 

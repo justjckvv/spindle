@@ -16,6 +16,7 @@ import ListeningRoom from './ListeningRoom';
 import {Burns,MatrixDirectory} from './CollectorTools';
 import CollectionExport from './CollectionExport';
 import Profile from "./Profile";
+import {ModerationButton} from './Moderation';
 import Wantlist from './Wantlist';
 import Messenger from './Messenger';
 import Replies from "./Replies";
@@ -872,6 +873,8 @@ export default function App({account=null,onProfileSave}:any) {
                       )}
                     </div>
                   </div>
+                {account && <div className="px-3"><ModerationButton action="delete_thread" target={post.id}
+                  subject={post.title} onDone={()=>setPosts(rows=>rows.filter(row=>row.id!==post.id))}/></div>}
                 {account && <Burns thread={post.id} me={account.id}/>}
                 {account && <Replies threadId={post.id} userId={account.id}/>}
                 </article>
