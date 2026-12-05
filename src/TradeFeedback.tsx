@@ -4,6 +4,7 @@ import './tradeFeedback.css';
 
 const ratings = ['Positive', 'Neutral', 'Negative'];
 const symbols = {'Positive': '+', 'Neutral': '·', 'Negative': '−'};
+const receiptFields = 'id,sender,recipient,terms,confirmed,created_at,desk_offer_id,offer:desk_offers!trade_receipts_desk_offer_id_fkey(maker_copy,buddy_copy)';
 const memberFields = 'receipt_id,rating,note,created_at,author:profiles!trade_feedback_reviewer_fkey(username)';
 const pair = (me, peer) => `and(sender.eq.${me},recipient.eq.${peer}),and(sender.eq.${peer},recipient.eq.${me})`;
 
@@ -145,7 +146,7 @@ function ReviewComposer({receipt, me, author, peer, onPost}) {
   </section>;
 }
 
-export default function TradeFeedback({me, peer}) {
+export default function TradeFeedback({me, peer, requestedOffer}) {
   const [terms, setTerms] = useState('');
   const [rows, setRows] = useState(null);
   const [given, setGiven] = useState({});
@@ -155,27 +156,46 @@ export default function TradeFeedback({me, peer}) {
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState(null);
   const [notice, setNotice] = useState('');
+  const [linkedReceipt, setLinkedReceipt] = useState(undefined);
+  const openedOffer = useRef(null);
+  const linkedTarget = useRef(null);
   useEffect(() => {
     let active = true, version = 0;
     async function refresh() {
       const request = ++version;
-      const receipts = await db.from('trade_receipts')
-        .select('id,sender,recipient,terms,confirmed,created_at,offer:desk_offers!trade_receipts_desk_offer_id_fkey(maker_copy,buddy_copy)')
-        .or(pair(me, peer.id)).order('created_at', {ascending: false});
+      const scoped = () => db.from('trade_receipts').select(receiptFields).or(pair(me, peer.id));
+      const [receipts, linked] = await Promise.all([
+        scoped().order('created_at', {ascending: false}),
+        requestedOffer ? scoped().eq('desk_offer_id', requestedOffer).eq('confirmed', true).maybeSingle() : null
+      ]);
       if (!active || request !== version) return;
-      if (receipts.error) { setError('Could not load trade receipts.'); return; }
-      const reviews = receipts.data.length ? await db.from('trade_feedback').select('receipt_id,rating,note')
-        .eq('reviewer', me).in('receipt_id', receipts.data.map(t => t.id)) : {data: []};
+      if (receipts.error || linked?.error) { setError('Could not load trade receipts.'); return; }
+      const rows = linked?.data && !receipts.data.some(row => row.id === linked.data.id)
+        ? [linked.data, ...receipts.data] : receipts.data;
+      const reviews = rows.length ? await db.from('trade_feedback').select('receipt_id,rating,note')
+        .eq('reviewer', me).in('receipt_id', rows.map(t => t.id)) : {data: []};
       if (!active || request !== version) return;
       if (reviews.error) { setError('Could not load your trade feedback.'); return; }
-      setRows(receipts.data);
+      setRows(rows);
+      setLinkedReceipt(linked?.data ?? null);
       setGiven(Object.fromEntries(reviews.data.map(review => [review.receipt_id, review])));
       setError('');
     }
     refresh();
     const timer = setInterval(refresh, 8000);
     return () => {active = false; clearInterval(timer);};
-  }, [me, peer.id, revision]);
+  }, [me, peer.id, revision, requestedOffer]);
+  useEffect(() => {
+    if (!requestedOffer || linkedReceipt === undefined || openedOffer.current === requestedOffer) return;
+    if (linkedReceipt && linkedReceipt.desk_offer_id !== requestedOffer) return;
+    openedOffer.current = requestedOffer;
+    if (linkedReceipt && !given[linkedReceipt.id]) setExpanded(linkedReceipt.id);
+    const frame = requestAnimationFrame(() => {
+      linkedTarget.current?.scrollIntoView({block: 'start'});
+      linkedTarget.current?.focus({preventScroll: true});
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [requestedOffer, linkedReceipt, given]);
   useEffect(() => {
     let active = true;
     db.from('profiles').select('username').eq('id', me).single().then(({data}) => { if (active) setAuthor(data?.username || ''); });
@@ -200,7 +220,7 @@ export default function TradeFeedback({me, peer}) {
     setNotice(error ? 'Feedback was already posted for this trade.' : 'Feedback posted.');
     reload(n => n + 1);
   }
-  return <details className="tf-panel bevel-in p-2">
+  return <details className="tf-panel bevel-in p-2" open={requestedOffer ? true : undefined}>
     <summary>Trade receipts &amp; feedback</summary>
     <Scores member={peer.id} revision={revision}/>
     <form className="tf-record" onSubmit={async e => {
@@ -211,7 +231,12 @@ export default function TradeFeedback({me, peer}) {
       <button className="bevel-btn tf-button" disabled={busy || !terms.trim()}>Record completed trade</button>
     </form>
     <p role="status">{notice}</p>
-    {rows?.map(receipt => <article className="tf-receipt" key={receipt.id}>
+    {requestedOffer && linkedReceipt === undefined && !error && <p role="status">Finding this trade’s receipt…</p>}
+    {requestedOffer && linkedReceipt === null && <p tabIndex={-1} ref={linkedTarget}>
+      No linked receipt was found for this trade. If it was recorded before this feature, look for the receipt below.
+    </p>}
+    {rows?.map(receipt => <article className="tf-receipt" key={receipt.id} tabIndex={-1}
+      ref={requestedOffer && receipt.desk_offer_id === requestedOffer ? linkedTarget : undefined}>
       <strong>{receipt.terms}</strong> · {receipt.confirmed ? 'Confirmed' :
         receipt.recipient === me ? <button type="button" className="bevel-btn tf-button" disabled={busy}
           onClick={() => act(db.from('trade_receipts').update({confirmed: true}).eq('id', receipt.id))}>Confirm exchange</button> :

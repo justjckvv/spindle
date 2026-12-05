@@ -340,6 +340,9 @@
       font-family: var(--font-mono);
     }
 
+    #leaveFeedback { display: block; margin: 8px; text-align: center; padding: 8px; text-decoration: none; }
+    #leaveFeedback[hidden] { display: none; }
+
     .lcd-screen {
       background: #000000;
       border: 1px solid #4b5563;
@@ -443,12 +446,17 @@
       </div>
       <button id="playBtn" class="btn-98" onclick="togglePlayback()" disabled>▶ Play</button>
     </div>
+    <a id="leaveFeedback" class="btn-98" hidden>Leave trade feedback</a>
   </div>
 
 <script>
 const params=new URLSearchParams(location.hash.slice(1));
 const artist=params.get('artist')||'Slowdive',album=params.get('album')||'Souvlaki',catalog=params.has('artist')?(params.get('catalog')||''):'CRECD 139';
 const el=id=>document.getElementById(id);
+const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const reviewTrade=params.get('reviewTrade')||'',reviewPeer=params.get('reviewPeer')||'';
+const reviewLink=uuid.test(reviewTrade)&&uuid.test(reviewPeer) ? '/#'+new URLSearchParams({reviewTrade,reviewPeer}) : '';
+if(reviewLink)el('leaveFeedback').href=reviewLink;
 let stage=0,spinning=false;
 function advance(){stage=Math.min(3,stage+1);render()}
 function resetUnboxing(){stage=0;spinning=false;render()}
@@ -456,6 +464,7 @@ function togglePlayback(){spinning=!spinning;render()}
 function render(){
  const revealed=stage>=2,opened=stage===3;
  el('packingTape').hidden=stage!==0;
+ el('leaveFeedback').hidden=!opened||!reviewLink;
  el('jewelCase').style.visibility=stage?'visible':'hidden';
  el('jewelCase').classList.toggle('pulled-out',revealed);el('jewelCase').classList.toggle('opened',opened);
  el('jewelCase').setAttribute('aria-label',stage===1?'Pull out CD':'Open jewel case');

@@ -3,7 +3,7 @@ import TradeFeedback from './TradeFeedback';
 import React, {useState,useEffect} from 'react';
 import {db} from './backend';
 
-function Conversation({me,peer,initialDraft}) {
+function Conversation({me,peer,initialDraft,feedbackOffer}) {
   const [rows,setRows]=useState([]), [draft,setDraft]=useState(initialDraft), [error,setError]=useState(''), [busy,setBusy]=useState(false);
   useEffect(()=>{
     let active=true, version=0;
@@ -32,19 +32,20 @@ function Conversation({me,peer,initialDraft}) {
   }
   return <section className="bg-[#ece9d8] bevel-out p-3"><h3 className="aim-header-bar text-white p-2 font-bold">Instant message with @{peer.username}</h3>
     <div role="log" className="bevel-in bg-white p-3 my-2 max-h-80 min-h-44 overflow-y-auto">{rows.map(m=><p key={m.id} className="break-words whitespace-pre-wrap"><strong>{m.sender_id===me?'You':peer.username}</strong> <small>{new Date(m.created_at).toLocaleString()}</small> {m.body}</p>)}</div>
-    <form onSubmit={send} className="flex gap-2"><input aria-label="Private message" placeholder="Write an IM…" maxLength={4000} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} className="bevel-in bg-white min-w-0 flex-1 p-2"/><button disabled={busy||!draft.trim()} className="bevel-btn px-3">Send IM</button></form>{error&&<p role="alert">{error}</p>}<TradeDeskButton me={me} peer={peer}/><TradeFeedback me={me} peer={peer}/></section>
+    <form onSubmit={send} className="flex gap-2"><input aria-label="Private message" placeholder="Write an IM…" maxLength={4000} value={draft} disabled={busy} onChange={e=>setDraft(e.target.value)} className="bevel-in bg-white min-w-0 flex-1 p-2"/><button disabled={busy||!draft.trim()} className="bevel-btn px-3">Send IM</button></form>{error&&<p role="alert">{error}</p>}<TradeDeskButton me={me} peer={peer}/><TradeFeedback me={me} peer={peer} requestedOffer={feedbackOffer}/></section>
 }
 
 export default function Messenger({me,tradeChat=null}){
   const [links,setLinks]=useState([]),[peer,setPeer]=useState(tradeChat?.peer),[term,setTerm]=useState(tradeChat?.screenName||''),[result,setResult]=useState(null),[notice,setNotice]=useState(''),[tick,setTick]=useState(0);
   const [tradeDraft,setTradeDraft]=useState(tradeChat?.draft || '');
+  const [rosterReady,setRosterReady]=useState(false);
   useEffect(()=>{
     let active=true,version=0;
     async function refresh(){
       const request=++version;
       const {data,error}=await db.from('buddies').select('id,requester,recipient,accepted,from:profiles!requester(id,username,avatar_url,now_spinning,mood,away_message,last_active_at),to:profiles!recipient(id,username,avatar_url,now_spinning,mood,away_message,last_active_at)');
       if(!active||request!==version)return;
-      if(error)setNotice(error.message);else setLinks(data);
+      if(error)setNotice(error.message);else {setLinks(data);setRosterReady(true);}
     }
     refresh();
     const channel=db.channel('roster-'+me).on('postgres_changes',{event:'*',schema:'public',table:'buddies'},refresh).subscribe(status=>{if(status==='SUBSCRIBED')refresh()});
@@ -72,5 +73,11 @@ export default function Messenger({me,tradeChat=null}){
       {b.accepted?<button className="text-blue-800 underline" onClick={()=>{if(peer!==b.person.id)setTradeDraft('');setPeer(b.person.id)}}>Message @{b.person.username}</button>:<><b>@{b.person.username}</b> {b.recipient===me?<button className="bevel-btn px-2" onClick={()=>change(db.from('buddies').update({accepted:true}).eq('id',b.id))}>Accept</button>:'Request sent'}</>}
       <button className="text-xs ml-2 underline" onClick={()=>change(db.from('buddies').delete().eq('id',b.id))}>{b.accepted?'Remove':b.recipient===me?'Decline':'Cancel request'}</button></li>)}
       {!buddies.length&&<li>Find a member by screen name to add your first buddy.</li>}</ul></aside>
-    {selected?<Conversation key={selected.person.id} me={me} peer={selected.person} initialDraft={tradeDraft}/>:<section className="bg-white bevel-in p-4">Select an accepted buddy to open a private conversation.</section>}</div>
+    {selected?<Conversation key={selected.person.id} me={me} peer={selected.person} initialDraft={tradeDraft}
+      feedbackOffer={selected.person.id===tradeChat?.peer ? tradeChat?.offerId : undefined}/>:
+      <section className="bg-white bevel-in p-4" role="status">
+        {tradeChat?.offerId && peer===tradeChat.peer
+          ? rosterReady ? 'This trade link is unavailable for this account.' : 'Looking up your trade buddy…'
+          : 'Select an accepted buddy to open a private conversation.'}
+      </section>}</div>
 }

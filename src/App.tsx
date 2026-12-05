@@ -432,7 +432,14 @@ function useLocalState(key, initial) {
 }
 export default function App({account=null,onProfileSave}:any) {
   const inbox=useInbox(account?.id);
-  const [activeView, setActiveView] = useState('feed'); // 'feed' | 'shelf' | 'trade' | 'release' | 'room' | 'aim'
+  const [linkedReview] = useState(() => {
+    if (!account || typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    const offerId = params.get('reviewTrade') || '', peer = params.get('reviewPeer') || '';
+    const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    return uuid.test(offerId) && uuid.test(peer) ? {offerId: offerId.toLowerCase(), peer: peer.toLowerCase(), draft: ''} : null;
+  });
+  const [activeView, setActiveView] = useState(linkedReview ? 'aim' : 'feed');
   const [selectedCrate, setSelectedCrate] = useState('all');
   const [selectedReleaseId, setSelectedReleaseId] = useState('rel-loveless');
   const [searchQuery, setSearchQuery] = useState('');
@@ -528,7 +535,7 @@ export default function App({account=null,onProfileSave}:any) {
       setEditingCopy(null);triggerToast('Copy details saved.');
     }catch(error){setCopyError(error.message)}finally{setCopyBusy(false)}
   }
-  const [tradeChat,setTradeChat]=useState(null);
+  const [tradeChat,setTradeChat]=useState(linkedReview);
   useEffect(()=>{
     if(activeView !== 'aim') setTradeChat(null);
   },[activeView]);
