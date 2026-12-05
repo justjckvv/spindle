@@ -1,0 +1,55 @@
+.tf-panel {color:#191919;background:#ece9d8;min-width:0}
+.tf-panel>summary,.tf-receipt strong {overflow-wrap:anywhere}
+.tf-panel>summary {cursor:pointer;font-weight:bold}
+.tf-record,.tf-actions,.tf-entry header,.tf-note-meta {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem}
+.tf-record {margin:.65rem 0}
+.tf-record input {background:white;max-width:100%;border:2px inset #ddd;padding:.2rem}
+.tf-receipt {border-top:1px solid #959595;padding:.45rem 0}
+.tf-window {border:2px outset #eee;background:#c0c0c0;margin:.5rem 0;color:#151515;overflow-wrap:anywhere}
+.tf-title {color:white;font-weight:bold;padding:.35rem .5rem}
+.tf-body {display:grid;gap:.65rem;padding:.65rem}
+.tf-inset {border:2px inset #ddd;background:#fff;padding:.55rem;min-width:0}
+.tf-receipt-status,.tf-pressing,.tf-readout {font-family:ui-monospace,monospace;font-size:.78rem}
+.tf-receipt-status {color:#174620}
+.tf-inspection {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem;align-items:start}
+.tf-figure {display:grid;justify-items:center;gap:.35rem;min-width:0}
+.tf-case {width:100%;max-width:16rem;border:3px ridge #868c90;background:#30383d;padding:.32rem;min-height:7rem}
+.tf-case:focus-visible,.tf-case button:focus-visible,.tf-button:focus-visible {outline:2px solid #163aaf;outline-offset:2px}
+.tf-case img {width:100%;height:7.5rem;object-fit:contain}
+.tf-sleeve {min-height:7rem;display:grid;place-content:center;gap:.15rem;color:white;background:linear-gradient(145deg,#173c68,#422351 65%,#722d5f);text-align:center;padding:.5rem}
+.tf-sleeve small:last-child {letter-spacing:.1em;font-size:.6rem}
+.tf-open {display:grid;grid-template-columns:1fr 1fr;gap:.32rem}
+.tf-lid,.tf-tray {position:relative;display:grid;place-items:center;align-content:center;gap:.25rem;min-width:0;border:2px outset #aaa;color:#fff;min-height:7rem;padding:.25rem;font-size:.69rem}
+.tf-lid {background:linear-gradient(130deg,#34464e,#1c252b);text-align:center}
+.tf-lid i {position:absolute;background:#9daab0;width:15%;height:9%;border:1px solid #dfe8ee}
+.tf-lid i:nth-child(1) {left:7%;top:6%}
+.tf-lid i:nth-child(2) {right:7%;top:6%}
+.tf-lid i:nth-child(3) {left:7%;bottom:6%}
+.tf-lid i:nth-child(4) {right:7%;bottom:6%}
+.tf-tray {background:#222a30}
+.tf-tray i {display:block;width:85%;max-width:5.75rem;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#28333b 0 10%,#f6faff 11% 15%,transparent 16%),conic-gradient(#d8e2e4,#afcbff,#e1ffdc,#d1b9ef,#f1efca,#d8e2e4);box-shadow:0 0 0 1px #d6e5ff;transition:transform .32s ease}
+.tf-case button[aria-pressed=true] {border-color:#fff99d;outline:2px solid #fff99d;outline-offset:-3px}
+.tf-nondisc {width:100%;text-align:center}
+.tf-condition h4,.tf-review h4,.tf-log h4 {font-weight:bold;margin-bottom:.35rem}
+.tf-condition p,.tf-entry p {white-space:pre-wrap;margin-top:.25rem;overflow-wrap:anywhere}
+.tf-readout {border-top:1px dotted #888;padding-top:.3rem;color:#17285c}
+.tf-review {display:grid;gap:.45rem;background:#efefef}
+.tf-ratings {display:flex;gap:.35rem;flex-wrap:wrap}
+.tf-ratings label {display:flex;align-items:center;gap:.2rem;cursor:pointer}
+.tf-badge {display:inline-block;font-family:ui-monospace,monospace;font-weight:bold;font-size:.72rem;border:1px solid;padding:.06rem .3rem}
+.tf-badge[data-rating=Positive] {background:#d9f7be;color:#19411e}
+.tf-badge[data-rating=Neutral] {background:#fff4bb;color:#514000}
+.tf-badge[data-rating=Negative] {background:#ffe1df;color:#6f1711}
+.tf-note {display:grid;gap:.2rem;font-weight:bold}
+.tf-note textarea {border:2px inset #ddd;background:#fff;padding:.35rem;font-weight:normal;width:100%;resize:vertical}
+.tf-note-meta {justify-content:space-between;font-size:.74rem;color:#373737}
+.tf-actions {justify-content:flex-end}
+.tf-button {padding:.26rem .5rem;min-height:2rem}
+.tf-post {background:#d9f7be;font-weight:bold}
+.tf-log {margin:.5rem 0;display:grid;gap:.3rem}
+.tf-entry time {margin-left:auto;color:#444;font-size:.73rem}
+@media(max-width:600px) {
+  .tf-inspection {grid-template-columns:1fr}
+  .tf-button {min-height:2.75rem}
+}
+@media(prefers-reduced-motion:reduce) {.tf-tray i {transition:none}}
